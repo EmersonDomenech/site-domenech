@@ -14,7 +14,7 @@ public/
                     demonstração navegável, como funciona, FAQ, contato
   painel/           painel financeiro de demonstração, navegável
   telas/            as dez telas do painel, em PNG
-  og-v2.png         imagem de pré-visualização de link
+  og-v3.png         imagem de pré-visualização de link (o card com o logo)
   icone.png         favicon
   _headers          cache de um ano nos estáticos
 wrangler.jsonc      configuração do deploy
