@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Aurora Comercial</title>
+<meta name="claude:search" content="Painel financeiro de demonstração, navegável, de uma empresa fictícia chamada Aurora Comercial. O visitante troca a empresa e o período nos filtros do topo e todos os números, gráficos e tabelas recalculam. Tem fluxo de caixa com gráfico de linhas, DRE gerencial que se monta a partir de uma estrutura arrastável, cobrança com filtro por faixa de atraso, simulação de pagamentos com saldo projetado, leitura de portais de boleto, estoque, vendas, permissões por pessoa e um studio para montar painéis. Serve como exemplo de dashboard sob medida ligado a um ERP. Todos os números e clientes são inventados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: barra lateral escura fixa + área de conteúdo clara. Tema único (claro) por ser demonstração de produto. */
+  :root{
+    --bg:#F6F7F9;
+    --panel:#FFFFFF;
+    --rail:#0E1C2E;
+    --rail-2:#16304C;
+    --ink:#171A20;
+    --ink-2:#5A6271;
+    --ink-3:#8A93A3;
+    --line:#E3E6EB;
+    --brand:#2FC6F2;
+    --s1:#257de0;      /* entradas  - slot categórico 1 */
+    --s2:#f47230;      /* saídas    - slot categórico 2 */
+    --good:#0E7C5A;
+    --warn:#B45309;
+    --crit:#B42318;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex;min-height:100vh}
+
+  /* ---------- barra lateral ---------- */
+  .rail{
+    width:232px;flex:0 0 232px;background:var(--rail);color:#E8EAEE;
+    display:flex;flex-direction:column;padding:18px 0;
+  }
+  .rail-brand{display:flex;align-items:center;gap:10px;padding:0 20px 20px}
+  .rail-brand .mark{width:30px;height:30px;flex:0 0 30px}
+  .rail-brand b{font-size:15px;font-weight:700;letter-spacing:-0.01em;display:block;line-height:1.2}
+  .rail-brand small{font-size:10px;letter-spacing:0.14em;color:#7E8798;text-transform:uppercase}
+  .rail-ctx{margin:0 14px 18px;padding:12px 14px;background:var(--rail-2);border-radius:6px}
+  .rail-ctx span{font-size:9.5px;letter-spacing:0.16em;color:#7E8798;text-transform:uppercase;display:block;margin-bottom:5px}
+  .rail-ctx small{font-size:11px;color:#7E8798;display:block;margin-top:5px}
+  .rail-ctx select{
+    width:100%;background:#0C1F34;color:#fff;border:1px solid #2A4668;border-radius:5px;
+    padding:6px 8px;font:600 13.5px Inter,sans-serif;cursor:pointer;
+  }
+  .rail h6{
+    font-size:9.5px;letter-spacing:0.16em;color:#6E7788;text-transform:uppercase;
+    margin:16px 0 7px;padding:0 20px;font-weight:600;
+  }
+  .rail a{
+    display:flex;align-items:center;gap:10px;padding:8px 20px;color:#B9C0CC;
+    text-decoration:none;font-size:13.5px;border-left:3px solid transparent;
+  }
+  .rail a:hover{color:#fff;background:rgba(255,255,255,0.04)}
+  .rail a.on{color:#fff;background:rgba(47,198,242,0.14);border-left-color:var(--brand);font-weight:600}
+  .rail a svg{flex:0 0 16px;opacity:0.85}
+  .rail-foot{margin-top:auto;padding:14px 20px 0;border-top:1px solid #1C3A5A;display:flex;align-items:center;gap:10px}
+  .av{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#0E1C2E;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:0 0 28px}
+  .rail-foot strong{font-size:12.5px;display:block;line-height:1.3}
+  .rail-foot small{font-size:11px;color:#7E8798}
+
+  /* ---------- topo ---------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{
+    background:var(--panel);border-bottom:1px solid var(--line);
+    padding:0 26px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  .top .crumb{font-size:15px;font-weight:600}
+  .top .crumb span{color:var(--ink-3);font-weight:400}
+  .top-right{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--ink-2);flex-wrap:wrap}
+  .fld{display:flex;align-items:center;gap:7px}
+  .fld label{font-size:11px;letter-spacing:0.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  select.ui{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:5px;
+    padding:5px 8px;font:500 13px Inter,sans-serif;cursor:pointer;
+  }
+  select.ui:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+    background:#E7F4EE;color:var(--good);font-weight:600;font-size:12px;
+  }
+  .pill.busy{background:#EAF2FC;color:#1C5FA8}
+  .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+  .pill.busy .dot{animation:pulso 0.9s ease-in-out infinite}
+  @keyframes pulso{0%,100%{opacity:1}50%{opacity:0.25}}
+
+  .bt{
+    border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:5px;
+    padding:6px 12px;font:600 12.5px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;
+  }
+  .bt:hover{background:#F4F6F9}
+  .bt:disabled{opacity:0.5;cursor:default}
+  .bt.pri{background:#0E7C5A;border-color:#0E7C5A;color:#fff}
+  .bt.pri:hover{background:#0B6A4D}
+  .bt.lnk{border-color:transparent;color:#1C5FA8;padding:6px 8px}
+  .bt.lnk:hover{background:#EEF4FC}
+
+  .body{padding:24px 26px 40px;flex:1}
+  .head{margin-bottom:20px}
+  .head h1{font-size:22px;font-weight:700;letter-spacing:-0.01em;margin:0 0 4px}
+  .head p{margin:0;color:var(--ink-2);font-size:13.5px}
+
+  /* ---------- cartões de número ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+  .tile .lab{font-size:11.5px;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+  .tile .val{font-size:25px;font-weight:700;letter-spacing:-0.02em;margin:7px 0 4px;font-variant-numeric:tabular-nums}
+  .tile .sub{font-size:12px;color:var(--ink-2)}
+  .tile .sub b{font-weight:600}
+  .up{color:var(--good)}.down{color:var(--crit)}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+  .card + .card{margin-top:14px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:4px;flex-wrap:wrap}
+  .card-head h2{font-size:15px;font-weight:700;margin:0}
+  .card-head .note{font-size:12px;color:var(--ink-3)}
+  .ch-acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .legend{display:flex;gap:10px;margin:10px 0 2px}
+  .legend button{
+    border:1px solid transparent;background:none;border-radius:5px;padding:3px 8px;cursor:pointer;
+    font:500 12.5px Inter,sans-serif;color:var(--ink-2);display:inline-flex;align-items:center;gap:7px;
+  }
+  .legend button:hover{background:#F4F6F9}
+  .legend button i{display:inline-block;width:10px;height:10px;border-radius:2px}
+  .legend button[aria-pressed="false"]{color:var(--ink-3);text-decoration:line-through}
+  .legend button[aria-pressed="false"] i{background:#C9CFD8!important}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+
+  /* ---------- tabelas ---------- */
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th{
+    text-align:left;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;
+    color:var(--ink-3);font-weight:600;padding:0 0 9px;border-bottom:1px solid var(--line);
+  }
+  td{padding:9px 0;border-bottom:1px solid #F0F2F5;font-size:13.5px}
+  .num{text-align:right}
+  tr.sum td{font-weight:700;border-top:1px solid var(--line);border-bottom:2px solid var(--line);background:#FAFBFC}
+  tr.ind td{color:var(--ink-2)}
+  tr.ind td:first-child{padding-left:16px}
+  .neg{color:var(--crit)}
+  .chip{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:600}
+  .c-ok{background:#E7F4EE;color:var(--good)}
+  .c-wa{background:#FDF3E3;color:var(--warn)}
+  .c-cr{background:#FDECEA;color:var(--crit)}
+  .c-nt{background:#EEF1F5;color:var(--ink-2)}
+  .pct{font-size:12px;color:var(--ink-3)}
+  tr.abre{cursor:pointer}
+  tr.abre:hover td{background:#F4F8FD}
+  tr.det td{background:#FAFBFC;font-size:12.5px;color:var(--ink-2);padding-left:32px}
+  .vazio{padding:22px 0;text-align:center;color:var(--ink-3);font-size:13px}
+
+  /* ---------- barras ---------- */
+  .bars{display:flex;flex-direction:column;gap:11px;margin-top:14px}
+  .bar-row{display:grid;grid-template-columns:120px 1fr 104px;align-items:center;gap:12px;
+    border:1px solid transparent;border-radius:5px;padding:2px 4px;margin:0 -4px;background:none;width:calc(100% + 8px);text-align:left;font:inherit}
+  button.bar-row{cursor:pointer}
+  button.bar-row:hover{background:#F4F6F9}
+  button.bar-row[aria-pressed="true"]{border-color:var(--brand);background:#EDF9FE}
+  .bar-row .k{font-size:12.5px;color:var(--ink-2)}
+  .bar-track{height:22px;background:#F0F2F5;border-radius:3px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:3px;transition:width .35s ease}
+  .bar-row .v{text-align:right;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+
+  .view{display:none}
+  .view.on{display:block}
+  .foot-note{margin-top:22px;font-size:11.5px;color:var(--ink-3)}
+
+  /* ---------- gráfico ---------- */
+  .plot{position:relative}
+  .tip{
+    position:absolute;pointer-events:none;background:#0E1C2E;color:#fff;border-radius:6px;
+    padding:8px 11px;font-size:12.5px;line-height:1.45;white-space:nowrap;opacity:0;transition:opacity .12s;
+    box-shadow:0 8px 24px rgba(0,0,0,0.22);z-index:3;font-variant-numeric:tabular-nums;
+  }
+  .tip.on{opacity:1}
+  .tip b{display:block;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#8FA3BC;margin-bottom:3px}
+  .tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+
+  /* ---------- árvore da estrutura do DRE ---------- */
+  .tree{margin-top:12px}
+  .node{
+    display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);
+    border-radius:6px;margin-bottom:6px;background:var(--panel);font-size:13.5px;
+  }
+  .node .grip{color:var(--ink-3);cursor:grab;font-size:13px;letter-spacing:-2px;background:none;border:0;padding:2px 4px}
+  .node .nome{flex:1;min-width:0}
+  .node .tipo{
+    font-size:10px;letter-spacing:0.09em;text-transform:uppercase;font-weight:700;
+    padding:2px 7px;border-radius:3px;background:#EEF4FC;color:#1C5FA8;
+  }
+  .node .tipo.calc{background:#F3EEFB;color:#5B3DA8}
+  .node .tipo.tot{background:#DFF3FA;color:#0D6684}
+  .node .conta{color:var(--ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+  .node .x{border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:15px;line-height:1;padding:3px 5px;border-radius:4px}
+  .node .x:hover{background:#FDECEA;color:var(--crit)}
+  .node.arrastando{opacity:0.4}
+  .node.alvo{border-color:var(--brand);box-shadow:0 0 0 3px rgba(47,198,242,0.18)}
+  .node.novo{animation:entra .4s ease}
+  @keyframes entra{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+  /* ---------- portais ---------- */
+  .portais{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:4px}
+  .portal{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:15px 17px}
+  .portal .pn{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+  .portal .pn strong{font-size:14px}
+  .portal dl{margin:0 0 11px;display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:12.5px}
+  .portal dt{color:var(--ink-3)}
+  .portal dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+  .prog{height:4px;background:#EEF1F5;border-radius:99px;overflow:hidden;margin-bottom:9px}
+  .prog i{display:block;height:100%;width:0;background:var(--brand);border-radius:99px;transition:width .18s linear}
+
+  /* ---------- chaves liga-desliga ---------- */
+  .sw{
+    display:inline-block;width:30px;height:17px;border-radius:99px;background:#D6DAE1;position:relative;
+    vertical-align:middle;border:0;padding:0;cursor:pointer;transition:background .16s;
+  }
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .16s}
+  .sw[aria-checked="true"]{background:var(--good)}
+  .sw[aria-checked="true"]::after{left:15px}
+  td.mid,th.mid{text-align:center}
+
+  /* ---------- filtros em linha ---------- */
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 2px}
+  .chip-f{
+    border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;
+    font:500 12.5px Inter,sans-serif;color:var(--ink-2);cursor:pointer;
+  }
+  .chip-f:hover{background:#F4F6F9}
+  .chip-f[aria-pressed="true"]{background:#0E1C2E;border-color:#0E1C2E;color:#fff;font-weight:600}
+  .srch{
+    border:1px solid var(--line);border-radius:5px;padding:6px 10px;font:400 13px Inter,sans-serif;
+    width:210px;background:var(--panel);color:var(--ink);
+  }
+
+  /* ---------- studio ---------- */
+  .studio{display:grid;grid-template-columns:208px 1fr;gap:14px;margin-top:4px}
+  .palette{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+  .palette h3{font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+  .blk{
+    border:1px dashed #C7CDD6;border-radius:5px;padding:9px 11px;margin-bottom:7px;width:100%;
+    font:500 12.5px Inter,sans-serif;color:var(--ink-2);display:flex;align-items:center;gap:8px;
+    background:#FBFCFD;cursor:pointer;text-align:left;
+  }
+  .blk:hover{border-color:var(--brand);background:#F2FBFE;color:var(--ink)}
+  .blk b{color:var(--ink-3);font-size:11px;letter-spacing:-2px}
+  .canvas{
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:92px;gap:10px;
+    align-content:start;min-height:420px;
+  }
+  .w{
+    border:1px solid var(--line);border-radius:6px;padding:11px 13px;background:#FCFDFE;position:relative;
+    cursor:pointer;text-align:left;font:inherit;color:inherit;
+  }
+  .w .wl{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--ink-3);font-weight:600;padding-right:16px}
+  .w .wv{font-size:19px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .w.sel{border:2px solid var(--brand);background:#EDF9FE}
+  .w.wide{grid-column:span 2}
+  .w.tall{grid-row:span 2}
+  .w .x{position:absolute;top:5px;right:6px;border:0;background:none;color:var(--ink-3);cursor:pointer;font-size:14px;line-height:1;padding:2px 5px;border-radius:4px;opacity:0}
+  .w:hover .x,.w.sel .x{opacity:1}
+  .w .x:hover{background:#FDECEA;color:var(--crit)}
+  .w.arrastando{opacity:0.4}
+  .w.alvo{box-shadow:0 0 0 3px rgba(47,198,242,0.3)}
+  .w.novo{animation:entra .4s ease}
+  .spark{display:flex;align-items:flex-end;gap:4px;height:112px;margin-top:10px}
+  .spark i{flex:1;background:#7FB0EB;border-radius:2px 2px 0 0;transition:height .35s ease}
+  .w.tall .spark{height:calc(100% - 30px)}
+  .w:not(.tall) .spark{height:34px}
+
+  /* ---------- aviso flutuante ---------- */
+  .toasts{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:9px;z-index:40;align-items:flex-end}
+  .toast{
+    background:#0E1C2E;color:#fff;border-radius:7px;padding:11px 15px;font-size:13px;max-width:330px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);animation:sobe .25s ease;
+  }
+  .toast.ok{border-left:3px solid #3ED598}
+  .toast.wa{border-left:3px solid #F5B14C}
+  @keyframes sobe{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= BARRA LATERAL ================= -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <span class="mark">
+        <img src="logo-mark.png" alt="Domenech" width="30" height="30" style="display:block;width:30px;height:30px;border-radius:5px">
+      </span>
+      <span><b>Painel</b><small>Financeiro</small></span>
+    </div>
+
+    <div class="rail-ctx">
+      <span>Empresa</span>
+      <select class="ui" id="f-empresa" aria-label="Empresa">
+        <option value="0">Consolidado · 2 filiais</option>
+        <option value="1">Matriz · Santo André</option>
+        <option value="2">Filial Litoral</option>
+      </select>
+      <small id="ctx-sub">Consolidado · 2 filiais</small>
+    </div>
+
+    <h6>Gestão financeira</h6>
+    <a href="#fluxo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l5-5 4 3 7-8"/><path d="M3 21h18"/></svg>Fluxo de caixa</a>
+    <a href="#dre"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>DRE e DFC</a>
+    <a href="#estrutura"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M8 12h12M12 18h8"/></svg>Estrutura do DRE</a>
+    <a href="#cobranca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Cobrança</a>
+    <a href="#pagar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/></svg>Programação de pagamentos</a>
+    <a href="#boletos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v16M8 4v16M12 4v16M17 4v16M21 4v16"/></svg>Boletos e portais</a>
+
+    <h6>Operação</h6>
+    <a href="#estoque"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Estoque</a>
+    <a href="#vendas"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Vendas</a>
+
+    <h6>Configuração</h6>
+    <a href="#acesso"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>Acesso por pessoa</a>
+    <a href="#studio"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>Studio de painéis</a>
+
+    <div class="rail-foot">
+      <span class="av">R</span>
+      <span><strong>Renata Alves</strong><small>Controladoria</small></span>
+    </div>
+  </aside>
+
+  <!-- ================= CONTEÚDO ================= -->
+  <div class="main">
+    <div class="top">
+      <div class="crumb" id="crumb">Fluxo de caixa <span>/ Aurora Comercial</span></div>
+      <div class="top-right">
+        <span class="fld" id="fld-periodo">
+          <label for="f-periodo">Período</label>
+          <select class="ui" id="f-periodo">
+            <option value="11">Dezembro/2026</option>
+            <option value="10">Novembro/2026</option>
+            <option value="9">Outubro/2026</option>
+          </select>
+        </span>
+        <span id="sinc">Última sincronização com o ERP: hoje, 06:12</span>
+        <button class="bt" type="button" id="b-sinc">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+          Sincronizar
+        </button>
+        <span class="pill" id="pill"><i class="dot"></i>Sincronizado</span>
+      </div>
+    </div>
+
+    <div class="body">
+
+      <!-- ---------- FLUXO DE CAIXA ---------- -->
+      <div class="view on" id="v-fluxo">
+        <div class="head">
+          <h1>Fluxo de caixa</h1>
+          <p>Entradas, saídas e geração de caixa, lidas direto do ERP. Troque a empresa ou o período no topo e tudo recalcula.</p>
+        </div>
+        <div class="tiles" id="t-fluxo"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Entradas e saídas por mês</h2>
+            <span class="note">Valores realizados · 2026 · em milhares de reais</span>
+          </div>
+          <div class="legend" id="leg-fluxo">
+            <button type="button" data-s="ent" aria-pressed="true"><i style="background:#257de0"></i>Entradas</button>
+            <button type="button" data-s="sai" aria-pressed="true"><i style="background:#f47230"></i>Saídas</button>
+          </div>
+          <div class="plot" id="plot">
+            <svg id="grafico" width="100%" viewBox="0 0 1000 300" role="img" aria-label="Linhas de entradas e saídas mensais de 2026, ambas em crescimento, com as entradas sempre acima das saídas."></svg>
+            <div class="tip" id="tip"></div>
+          </div>
+        </div>
+        <div class="cols">
+          <div class="card">
+            <div class="card-head"><h2>Entradas por categoria</h2><span class="note" id="n-ent">dezembro</span></div>
+            <table><thead><tr><th>Categoria</th><th class="num">Valor</th><th class="num">%</th></tr></thead><tbody id="tb-ent"></tbody></table>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Saídas por categoria</h2><span class="note" id="n-sai">dezembro</span></div>
+            <table><thead><tr><th>Categoria</th><th class="num">Valor</th><th class="num">%</th></tr></thead><tbody id="tb-sai"></tbody></table>
+          </div>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- DRE ---------- -->
+      <div class="view" id="v-dre">
+        <div class="head">
+          <h1>DRE gerencial</h1>
+          <p>Montado a partir da estrutura que você define na tela ao lado. Clique em qualquer linha para abrir os lançamentos.</p>
+        </div>
+        <div class="tiles" id="t-dre"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2 id="h-dre">Demonstrativo</h2>
+            <span class="ch-acts">
+              <span class="fld">
+                <label for="f-comp">Comparar com</label>
+                <select class="ui" id="f-comp">
+                  <option value="ant">Mês anterior</option>
+                  <option value="ano">Mesmo mês de 2025</option>
+                  <option value="orc">Orçamento</option>
+                </select>
+              </span>
+              <button class="bt" type="button" id="b-exp">Exportar</button>
+            </span>
+          </div>
+          <table>
+            <thead><tr><th>Conta</th><th class="num" id="th-at">Dezembro</th><th class="num">% da RL</th><th class="num" id="th-cp">Novembro</th><th class="num">Variação</th></tr></thead>
+            <tbody id="tb-dre"></tbody>
+          </table>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- ESTRUTURA DO DRE ---------- -->
+      <div class="view" id="v-estrutura">
+        <div class="head">
+          <h1>Estrutura do DRE</h1>
+          <p>Arraste para reordenar, apague o que não usa, acrescente linhas. Os subtotais se refazem sozinhos — e o DRE da tela anterior passa a sair nessa ordem.</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Linhas do demonstrativo</h2>
+            <span class="ch-acts">
+              <span class="fld">
+                <label for="f-novo">Acrescentar</label>
+                <select class="ui" id="f-novo">
+                  <option value="">escolha uma linha…</option>
+                </select>
+              </span>
+              <button class="bt" type="button" id="b-reset">Restaurar padrão</button>
+              <button class="bt pri" type="button" id="b-salvar">Salvar estrutura</button>
+            </span>
+          </div>
+          <div class="tree" id="tree"></div>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- COBRANÇA ---------- -->
+      <div class="view" id="v-cobranca">
+        <div class="head">
+          <h1>Cobrança</h1>
+          <p>Carteira em aberto, prazo de atraso e régua de contato por cliente. Clique numa faixa para filtrar a lista.</p>
+        </div>
+        <div class="tiles" id="t-cob"></div>
+        <div class="card">
+          <div class="card-head"><h2>Carteira por faixa de atraso</h2><span class="note">posição de hoje · clique para filtrar</span></div>
+          <div class="bars" id="bars-cob"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Títulos em aberto</h2>
+            <span class="ch-acts">
+              <span class="note" id="n-cob">todos os títulos</span>
+              <button class="bt" type="button" id="b-regua">Disparar régua de cobrança</button>
+            </span>
+          </div>
+          <table>
+            <thead><tr><th>Cliente</th><th>Filial</th><th class="num">Valor</th><th class="num">Vencimento</th><th class="num">Atraso</th><th class="num">Situação</th></tr></thead>
+            <tbody id="tb-cob"></tbody>
+          </table>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os clientes e números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- PROGRAMAÇÃO DE PAGAMENTOS ---------- -->
+      <div class="view" id="v-pagar">
+        <div class="head">
+          <h1>Programação de pagamentos</h1>
+          <p>Marque e desmarque os títulos: o saldo projetado e a coluna de saldo após o pagamento se refazem na hora.</p>
+        </div>
+        <div class="tiles" id="t-pag"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Agenda da semana</h2>
+            <span class="ch-acts">
+              <button class="bt lnk" type="button" id="b-todos">Marcar todos</button>
+              <button class="bt lnk" type="button" id="b-nenhum">Desmarcar todos</button>
+            </span>
+          </div>
+          <table>
+            <thead><tr><th class="mid">Pagar</th><th>Vencimento</th><th>Fornecedor</th><th>Categoria</th><th class="num">Valor</th><th class="num">Saldo após</th></tr></thead>
+            <tbody id="tb-pag"></tbody>
+          </table>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os fornecedores e números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- BOLETOS E PORTAIS ---------- -->
+      <div class="view" id="v-boletos">
+        <div class="head">
+          <h1>Boletos e portais</h1>
+          <p>Os robôs entram nos portais de madrugada, baixam os títulos e conciliam contra o ERP. Clique em “Rodar leitura” para ver acontecer.</p>
+        </div>
+        <div class="portais" id="portais"></div>
+        <div class="card">
+          <div class="card-head"><h2>Divergências encontradas</h2><span class="note" id="n-div">só o que precisa de gente aparece aqui</span></div>
+          <table>
+            <thead><tr><th>Título</th><th>Portal</th><th class="num">Valor no portal</th><th class="num">Valor no ERP</th><th class="num">Diferença</th><th class="num">Ação</th></tr></thead>
+            <tbody id="tb-div"></tbody>
+          </table>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial, os portais e os números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- ESTOQUE ---------- -->
+      <div class="view" id="v-estoque">
+        <div class="head">
+          <h1>Estoque</h1>
+          <p>Quanto está parado, quanto gira e quanto tempo de venda cada item ainda cobre.</p>
+        </div>
+        <div class="tiles" id="t-est"></div>
+        <div class="card">
+          <div class="card-head">
+            <h2>Itens que pedem decisão</h2>
+            <span class="ch-acts">
+              <input class="srch" type="search" id="q-est" placeholder="Buscar produto…" aria-label="Buscar produto">
+            </span>
+          </div>
+          <div class="chips" id="chips-est"></div>
+          <table style="margin-top:12px">
+            <thead><tr><th>Produto</th><th class="num">Saldo</th><th class="num">Giro mensal</th><th class="num">Cobertura</th><th class="num">Valor parado</th><th class="num">Situação</th></tr></thead>
+            <tbody id="tb-est"></tbody>
+          </table>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os produtos e números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- VENDAS ---------- -->
+      <div class="view" id="v-vendas">
+        <div class="head">
+          <h1>Vendas</h1>
+          <p>Faturamento, ticket médio e quem está puxando o resultado.</p>
+        </div>
+        <div class="tiles" id="t-ven"></div>
+        <div class="cols">
+          <div class="card">
+            <div class="card-head">
+              <h2>Faturamento</h2>
+              <span class="fld">
+                <label for="f-grupo">Agrupar por</label>
+                <select class="ui" id="f-grupo">
+                  <option value="vend">Vendedor</option>
+                  <option value="cat">Linha de produto</option>
+                  <option value="canal">Canal de venda</option>
+                </select>
+              </span>
+            </div>
+            <div class="bars" id="bars-ven"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Maiores clientes</h2><span class="note" id="n-ven">dezembro</span></div>
+            <table><thead><tr><th>Cliente</th><th class="num">Faturado</th><th class="num">Pedidos</th></tr></thead><tbody id="tb-cli"></tbody></table>
+          </div>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os clientes, vendedores e números desta tela são inventados.</p>
+      </div>
+
+      <!-- ---------- ACESSO POR PESSOA ---------- -->
+      <div class="view" id="v-acesso">
+        <div class="head">
+          <h1>Acesso por pessoa</h1>
+          <p>Cada um vê só o que precisa. Clique nas chaves: muda na hora, sem precisar de mim.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Permissões por tela</h2><span class="note" id="n-ace">—</span></div>
+          <table>
+            <thead><tr><th>Pessoa</th><th>Função</th><th class="mid">Fluxo</th><th class="mid">DRE</th><th class="mid">Cobrança</th><th class="mid">Pagar</th><th class="mid">Estoque</th><th class="mid">Vendas</th></tr></thead>
+            <tbody id="tb-ace"></tbody>
+          </table>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todas as pessoas desta tela são inventadas.</p>
+      </div>
+
+      <!-- ---------- STUDIO ---------- -->
+      <div class="view" id="v-studio">
+        <div class="head">
+          <h1>Studio de painéis</h1>
+          <p>Clique num bloco para acrescentar, arraste para reordenar, use o × para tirar. Cada diretor monta a tela dele.</p>
+        </div>
+        <div class="studio">
+          <div class="palette" id="palette">
+            <h3>Blocos</h3>
+            <div id="blocos"></div>
+            <h3 style="margin-top:16px">Fonte</h3>
+            <div class="blk" style="border-style:solid;background:#F4F7FB;color:#1C5FA8;cursor:default">Contas a receber</div>
+            <div class="blk" style="border-style:solid;background:#F4F7FB;color:#1C5FA8;cursor:default">Pedidos de venda</div>
+            <button class="bt pri" type="button" id="b-painel" style="width:100%;justify-content:center;margin-top:14px">Salvar painel</button>
+          </div>
+          <div class="canvas" id="canvas"></div>
+        </div>
+        <p class="foot-note">Demonstração. Aurora Comercial é uma empresa fictícia e todos os números desta tela são inventados.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   Demonstração navegável. Tudo é calculado a partir dos dados
+   abaixo: os totais são sempre a soma das partes exibidas, então
+   nenhum filtro consegue deixar a tela "não fechando".
+   Empresa fictícia, números inventados.
+   ============================================================ */
+
+var MES  = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var MESC = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+
+/* ---------- estado dos filtros ---------- */
+var emp = 0;        /* 0 consolidado · 1 matriz · 2 filial */
+var per = 11;       /* mês selecionado */
+var EMPF = [1, 0.68, 0.32];
+var EMPN = ["Aurora Comercial", "Matriz · Santo André", "Filial Litoral · Santos"];
+var EMPS = ["Consolidado · 2 filiais", "Unidade matriz", "Unidade litoral"];
+
+function e(v){ return Math.round(v * EMPF[emp]); }
+
+/* ---------- caixa ---------- */
+var ENT = [982400,1045300,1020100,1078600,1063500,1110200,1155900,1140700,1188400,1166100,1195800,1284300];
+var SAI = [874300,902100,921500,948200,974600,992300,1003700,1018900,1046400,1031200,1057600,1087200];
+
+var CAT_ENT = [["Venda de mercadorias",0.8112591],["Antecipação de recebíveis",0.1157051],
+               ["Prestação de serviços",0.0485868],["Rendimento de aplicação",0.0147162],["Outras entradas",null]];
+var CAT_SAI = [["Fornecedores",0.5482892],["Folha e encargos",0.1870861],["Impostos",0.1304268],
+               ["Ocupação e utilidades",0.0628219],["Despesas financeiras",null]];
+
+/* ---------- linhas do DRE (meses 8..11) ---------- */
+var LINHA = {
+  rb : {nome:"Receita bruta de vendas",            sinal: 1, v:{8:1178900,9:1221800,10:1196400,11:1284300},
+        det:[["3.1.01 Venda de mercadorias",0.9138],["3.1.02 Prestação de serviços",0.0486],["3.1.09 Outras receitas",null]]},
+  imp: {nome:"(−) Impostos sobre vendas",          sinal:-1, v:{8:164900,9:171050,10:162380,11:187420},
+        det:[["4.1.01 ICMS",0.5420],["4.1.02 PIS e COFINS",0.3810],["4.1.03 ISS",null]]},
+  cmv: {nome:"(−) Custo das mercadorias vendidas", sinal:-1, v:{8:583400,9:601200,10:589710,11:612340},
+        det:[["5.1.01 Compras de mercadorias",0.8640],["5.1.02 Frete sobre compras",0.0910],["5.1.03 Perdas e quebras",null]]},
+  pes: {nome:"(−) Despesas com pessoal",           sinal:-1, v:{8:179800,9:180400,10:181200,11:186450},
+        det:[["6.1.01 Salários",0.6480],["6.1.02 Encargos",0.2640],["6.1.03 Benefícios",null]]},
+  com: {nome:"(−) Despesas comerciais",            sinal:-1, v:{8:86900,9:90300,10:88640,11:94120},
+        det:[["6.2.01 Comissões",0.5910],["6.2.02 Fretes sobre vendas",0.3180],["6.2.03 Marketing",null]]},
+  adm: {nome:"(−) Despesas administrativas",       sinal:-1, v:{8:77600,9:79200,10:80110,11:78340},
+        det:[["6.3.01 Serviços de terceiros",0.4420],["6.3.02 Software e sistemas",0.2610],["6.3.09 Diversas",null]]},
+  ocu: {nome:"(−) Ocupação e utilidades",          sinal:-1, v:{8:30750,9:30880,10:30940,11:31280},
+        det:[["6.4.01 Aluguel",0.6210],["6.4.02 Energia e água",0.2480],["6.4.03 Condomínio e IPTU",null]]},
+  dep: {nome:"(−) Depreciação e amortização",      sinal:-1, v:{8:12400,9:12400,10:12400,11:12400},
+        det:[["7.1.01 Máquinas e equipamentos",0.6130],["7.1.02 Veículos",0.2740],["7.1.03 Intangíveis",null]]},
+  fin: {nome:"(−) Resultado financeiro",           sinal:-1, v:{8:33100,9:30200,10:31850,11:28670},
+        det:[["8.1.01 Juros sobre antecipação",0.7120],["8.1.02 Tarifas bancárias",0.1840],["8.1.03 Variações",null]]},
+  ir : {nome:"(−) IRPJ e CSLL",                    sinal:-1, v:{8:2400,9:9800,10:4760,11:14890},
+        det:[["9.1.01 IRPJ",0.6800],["9.1.02 CSLL",0.2900],["9.1.03 Adicional",null]]},
+  /* linhas disponíveis para acrescentar */
+  roy: {nome:"(−) Royalties e licenças",           sinal:-1, v:{8:4100,9:4100,10:4300,11:4300},
+        det:[["6.5.01 Licenças de uso",0.7400],["6.5.02 Royalties",null]]},
+  out: {nome:"(+) Outras receitas operacionais",   sinal: 1, v:{8:6200,9:7400,10:5900,11:8100},
+        det:[["3.9.01 Venda de sucata",0.5600],["3.9.02 Recuperação de despesas",null]]}
+};
+var SUBT = {
+  rl : {nome:"= Receita líquida",           tipo:"tot"},
+  lb : {nome:"= Lucro bruto",               tipo:"tot"},
+  ebi: {nome:"= EBITDA",                    tipo:"tot"},
+  ll : {nome:"= Lucro líquido do período",  tipo:"tot"},
+  res: {nome:"= Subtotal",                  tipo:"tot"},
+  mg : {nome:"Margem sobre a receita líquida", tipo:"calc"}
+};
+var PADRAO = ["rb","imp","rl","cmv","lb","pes","com","adm","ocu","ebi","dep","fin","ir","ll"];
+var estrutura = PADRAO.slice();
+
+/* ---------- vendas ---------- */
+var PED = {8:404,9:419,10:411,11:428};
+var CLA = {8:174,9:179,10:181,11:186};
+var GRUPOS = {
+  vend : [["Marcos T.",0.3214202],["Juliana P.",0.2694853],["Renan G.",0.2000311],["Carla M.",0.1318929],["Outros",null]],
+  cat  : [["Embalagem",0.4120000],["Papel e bobina",0.2680000],["Fitas e adesivos",0.1540000],["Etiquetas",0.0980000],["Outras linhas",null]],
+  canal: [["Representantes",0.4730000],["Televendas",0.2910000],["Balcão",0.1420000],["E-commerce",null]]
+};
+var CLIENTES = [["Gráfica Monte Alto",0.1159386,14],["Papelaria Vinhedo",0.0945262,22],
+                ["Indústria Rio Claro",0.0752940,9],["Comercial Pinheiros",0.0655610,17],
+                ["Embalagens Serra Azul",0.0556723,11]];
+
+/* ---------- cobrança (posição de hoje) ---------- */
+var AGING = [["A vencer",418200,"av"],["1 a 15 dias",48300,"f1"],["16 a 30 dias",26100,"f2"],
+             ["31 a 60 dias",18400,"f3"],["Mais de 60 dias",12900,"f4"]];
+var PMR = [38,36,43];
+var TITULOS = [
+ {c:"Embalagens Serra Azul Ltda", u:1, v:12900, d:"08/10/2026", a:68, f:"f4", s:["Jurídico","c-cr"]},
+ {c:"Distribuidora Caiçara",      u:2, v:16200, d:"29/10/2026", a:47, f:"f3", s:["Negativado","c-cr"]},
+ {c:"Papelaria Vinhedo",          u:1, v:28400, d:"22/11/2026", a:23, f:"f2", s:["Em acordo","c-wa"]},
+ {c:"Gráfica Monte Alto",         u:1, v:19850, d:"03/12/2026", a:12, f:"f1", s:["2º contato","c-wa"]},
+ {c:"Comercial Pinheiros",        u:2, v: 9740, d:"10/12/2026", a: 5, f:"f1", s:["1º contato","c-ok"]},
+ {c:"Indústria Rio Claro",        u:1, v: 8310, d:"11/12/2026", a: 4, f:"f1", s:["1º contato","c-ok"]},
+ {c:"Gráfica Monte Alto",         u:1, v:42600, d:"22/12/2026", a: 0, f:"av", s:["A vencer","c-nt"]},
+ {c:"Papelaria Vinhedo",          u:2, v:31200, d:"28/12/2026", a: 0, f:"av", s:["A vencer","c-nt"]},
+ {c:"Comercial Pinheiros",        u:1, v:27450, d:"05/01/2027", a: 0, f:"av", s:["A vencer","c-nt"]},
+ {c:"Distribuidora Caiçara",      u:2, v:18900, d:"12/01/2027", a: 0, f:"av", s:["A vencer","c-nt"]}
+];
+var faixaSel = "";
+
+/* ---------- pagamentos ---------- */
+var SALDO = 412680, RECEBER = 196400;
+var PAGTOS = [
+ {d:"16/12 · terça",  f:"Celulose Vale Verde",     c:"Fornecedores",        v: 86400, on:true},
+ {d:"16/12 · terça",  f:"Transportes Bandeirante", c:"Frete sobre compras", v: 14200, on:true},
+ {d:"17/12 · quarta", f:"Receita Federal · DARF",  c:"Impostos",            v: 62800, on:true},
+ {d:"18/12 · quinta", f:"Adesivos Monte Belo",     c:"Fornecedores",        v: 31900, on:false},
+ {d:"19/12 · sexta",  f:"Folha de pagamento",      c:"Folha e encargos",    v:203400, on:true},
+ {d:"20/12 · sábado", f:"Energia e água",          c:"Ocupação",            v: 18700, on:false}
+];
+
+/* ---------- portais ---------- */
+var PORTAIS = [
+ {n:"Fomento Horizonte", l:"hoje, 03:14",   t:128, s:["Em dia","c-ok"]},
+ {n:"Credix Fomento",    l:"hoje, 03:41",   t: 84, s:["Em dia","c-ok"]},
+ {n:"Banco Meridional",  l:"ontem, 22:06",  t:211, s:["Fora do horário","c-wa"]}
+];
+var DIVS = [
+ {t:"DUP 41882-3", p:"Credix Fomento",   u:1, vp:14380, ve:14380, x:["Data difere","c-wa"]},
+ {t:"DUP 41907-1", p:"Credix Fomento",   u:2, vp: 9212, ve: 9120, x:null},
+ {t:"DUP 40455-8", p:"Banco Meridional", u:1, vp:22800, ve:null,  x:["Sem baixa","c-cr"]}
+];
+
+/* ---------- estoque ---------- */
+var VAL_EST = 684200, PARADO = 92600, RUPTURA = 18;
+var ITENS = [
+ {p:"Papel kraft 80g · bobina",  q:142,  g:486,  cb:9,    pa:0,     s:["Repor já","c-cr"],  k:"repor"},
+ {p:"Caixa montável 30×20",      q:1840, g:3210, cb:17,   pa:0,     s:["Atenção","c-wa"],   k:"atencao"},
+ {p:"Fita adesiva 48mm",         q:6420, g:1980, cb:97,   pa:38500, s:["Excesso","c-wa"],   k:"excesso"},
+ {p:"Etiqueta térmica 10×15",    q:980,  g:0,    cb:null, pa:21300, s:["Parado","c-cr"],    k:"parado"},
+ {p:"Filme stretch 500mm",       q:2110, g:1740, cb:36,   pa:0,     s:["Saudável","c-ok"],  k:"ok"},
+ {p:"Bobina térmica 80×40",      q:310,  g:1120, cb:8,    pa:0,     s:["Repor já","c-cr"],  k:"repor"},
+ {p:"Saco kraft 25×35",          q:4890, g:1460, cb:100,  pa:16400, s:["Excesso","c-wa"],   k:"excesso"},
+ {p:"Cantoneira de papelão",     q:1260, g:0,    cb:null, pa:12700, s:["Parado","c-cr"],    k:"parado"},
+ {p:"Fita de arquear 12mm",      q:980,  g:820,  cb:36,   pa:0,     s:["Saudável","c-ok"],  k:"ok"},
+ {p:"Papel sulfite A4 · caixa",  q:620,  g:1180, cb:16,   pa:0,     s:["Atenção","c-wa"],   k:"atencao"}
+];
+var estK = "", estQ = "";
+
+/* ---------- acesso ---------- */
+var TELAS_A = ["Fluxo","DRE","Cobrança","Pagar","Estoque","Vendas"];
+var PESSOAS = [
+ {n:"Renata Alves",   f:"Controladoria",    p:[1,1,1,1,1,1]},
+ {n:"Paulo Ferraz",   f:"Diretoria",        p:[1,1,1,1,1,1]},
+ {n:"Daniela Souza",  f:"Contas a receber", p:[0,0,1,0,0,0]},
+ {n:"Eduardo Lima",   f:"Compras",          p:[0,0,0,1,1,0]},
+ {n:"Marcos Teodoro", f:"Comercial",        p:[0,0,1,0,1,1]},
+ {n:"Bianca Rocha",   f:"Estoque",          p:[0,0,0,0,1,0]}
+];
+
+/* ============================================================
+   formatação
+   ============================================================ */
+function n(v){ return Math.round(v).toLocaleString("pt-BR"); }
+function brl(v){ return "R$ " + n(v); }
+function sbrl(v){ return (v < 0 ? "−R$ " : "R$ ") + n(Math.abs(v)); }
+function pc(v){ return (v*100).toFixed(1).replace(".", ",") + "%"; }
+function dpc(a,b){
+  if(!b) return {t:"—", c:""};
+  var d = (a-b)/Math.abs(b);
+  return {t:(d>=0?"+":"−") + (Math.abs(d)*100).toFixed(1).replace(".",",") + "%", c:d>=0?"up":"down"};
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function $(id){ return document.getElementById(id); }
+
+/* reparte um total por frações; a última linha absorve o arredondamento,
+   então a soma das partes é sempre exatamente o total */
+function repartir(total, lista){
+  var out = [], soma = 0, i;
+  for(i = 0; i < lista.length - 1; i++){
+    var v = Math.round(total * lista[i][1]);
+    soma += v; out.push([lista[i][0], v, lista[i][2]]);
+  }
+  out.push([lista[lista.length-1][0], total - soma, lista[lista.length-1][2]]);
+  return out;
+}
+
+function tile(lab, val, sub){
+  return '<div class="tile"><div class="lab">' + lab + '</div><div class="val">' + val +
+         '</div><div class="sub">' + (sub || "") + '</div></div>';
+}
+function seta(d){ return d.c === "up" ? "▲ " : (d.c === "down" ? "▼ " : ""); }
+
+var toastN = 0;
+function aviso(txt, tipo){
+  var d = document.createElement("div");
+  d.className = "toast " + (tipo || "ok");
+  d.textContent = txt;
+  $("toasts").appendChild(d);
+  var id = ++toastN;
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 3600);
+  return id;
+}
+
+/* ============================================================
+   DRE: percorre a estrutura acumulando as folhas assinadas.
+   Cada subtotal mostra o acumulado — por isso o demonstrativo
+   fecha em qualquer ordem que o usuário montar.
+   ============================================================ */
+function montarDRE(mes, fator){
+  var acc = 0, rl = null, linhas = [], i, id;
+  for(i = 0; i < estrutura.length; i++){
+    id = estrutura[i];
+    if(LINHA[id]){
+      var base = LINHA[id].v[mes];
+      if(base === undefined) base = 0;
+      var v = Math.round(e(base) * (fator || 1));
+      acc += LINHA[id].sinal * v;
+      linhas.push({id:id, tipo:"leaf", nome:LINHA[id].nome, sinal:LINHA[id].sinal, v:v});
+    } else if(id === "mg"){
+      linhas.push({id:id, tipo:"calc", nome:SUBT.mg.nome, v:acc, rz:(rl===null?(acc||1):rl)});
+    } else if(SUBT[id]){
+      if(rl === null) rl = acc;
+      linhas.push({id:id, tipo:"tot", nome:SUBT[id].nome, v:acc});
+    }
+  }
+  if(rl === null) rl = acc;
+  return {linhas:linhas, rl:rl, fim:acc};
+}
+function valorSub(mes, id, fator){
+  var d = montarDRE(mes, fator), i;
+  for(i = 0; i < d.linhas.length; i++) if(d.linhas[i].id === id) return d.linhas[i].v;
+  return null;
+}
+/* atalhos usados em várias telas */
+function fat(){ return e(LINHA.rb.v[per]); }
+function recLiq(){ return montarDRE(per).rl; }
+function lucroBruto(){ var v = valorSub(per, "lb"); return v === null ? montarDRE(per).fim : v; }
+function ebitda(){ var v = valorSub(per, "ebi"); return v === null ? montarDRE(per).fim : v; }
+
+/* ============================================================
+   TELA · fluxo de caixa
+   ============================================================ */
+var serieOn = {ent:true, sai:true};
+
+function pintarFluxo(){
+  var te = e(ENT[per]), ts = e(SAI[per]);
+  var pe = per > 0 ? e(ENT[per-1]) : null, ps = per > 0 ? e(SAI[per-1]) : null;
+  var ger = te - ts;
+  var de = dpc(te, pe), ds = dpc(ts, ps);
+
+  $("t-fluxo").innerHTML =
+    tile("Entradas · " + MES[per], brl(te), '<b class="' + de.c + '">' + seta(de) + de.t + '</b> sobre ' + (per>0?MES[per-1]:"—")) +
+    tile("Saídas · " + MES[per], brl(ts), '<b class="' + (ds.c==="up"?"down":"up") + '">' + seta(ds) + ds.t + '</b> sobre ' + (per>0?MES[per-1]:"—")) +
+    tile("Geração de caixa", brl(ger), "Margem de caixa de <b>" + pc(ger/te) + "</b>") +
+    tile("Saldo consolidado · hoje", brl(e(SALDO)), (emp===0?"5":"3") + " contas correntes");
+
+  var le = repartir(te, CAT_ENT), ls = repartir(ts, CAT_SAI);
+  function corpo(lista, total){
+    return lista.map(function(l){
+      return '<tr><td>' + l[0] + '</td><td class="num">' + brl(l[1]) +
+             '</td><td class="num pct">' + pc(l[1]/total) + '</td></tr>';
+    }).join("") + '<tr class="sum"><td>Total</td><td class="num">' + brl(total) + '</td><td class="num">100%</td></tr>';
+  }
+  $("tb-ent").innerHTML = corpo(le, te);
+  $("tb-sai").innerHTML = corpo(ls, ts);
+  $("n-ent").textContent = MES[per];
+  $("n-sai").textContent = MES[per];
+  grafico();
+}
+
+var W=1000, H=300, L=62, R=96, T=18, B=40, pw=W-L-R, ph=H-T-B;
+var escMin, escMax;
+function gx(i){ return L + i*pw/11; }
+function gy(v){ return T + (escMax - v)/(escMax - escMin)*ph; }
+
+function grafico(){
+  var svg = $("grafico"), ns = "http://www.w3.org/2000/svg";
+  while(svg.firstChild) svg.removeChild(svg.firstChild);
+  var ve = ENT.map(function(v){ return e(v)/1000; });
+  var vs = SAI.map(function(v){ return e(v)/1000; });
+  var todos = (serieOn.ent ? ve : []).concat(serieOn.sai ? vs : []);
+  if(!todos.length) todos = ve.concat(vs);
+  var lo = Math.min.apply(null, todos), hi = Math.max.apply(null, todos);
+  var passo = Math.pow(10, Math.floor(Math.log(hi-lo || hi)/Math.LN10)) / 2;
+  if(!passo || !isFinite(passo)) passo = 50;
+  escMin = Math.floor((lo - passo*0.6)/passo)*passo;
+  escMax = Math.ceil((hi + passo*0.6)/passo)*passo;
+
+  function el(t,a){ var x = document.createElementNS(ns,t); for(var k in a) x.setAttribute(k,a[k]); return x; }
+  function tx(s,a){ var x = el("text",a); x.textContent = s; return x; }
+
+  /* faixa do mês selecionado */
+  svg.appendChild(el("rect",{x:gx(per)-16, y:T, width:32, height:ph, fill:"#EDF6FD"}));
+
+  var g, v;
+  for(v = escMin; v <= escMax + 0.001; v += passo){
+    svg.appendChild(el("line",{x1:L, x2:L+pw, y1:gy(v), y2:gy(v), stroke:"#EDEFF3", "stroke-width":1}));
+    svg.appendChild(tx(Math.round(v).toLocaleString("pt-BR"), {x:L-12, y:gy(v)+4, "text-anchor":"end", "font-size":11, fill:"#8A93A3"}));
+  }
+  for(g = 0; g < 12; g++){
+    svg.appendChild(tx(MESC[g], {x:gx(g), y:H-16, "text-anchor":"middle", "font-size":11,
+      fill: g===per ? "#171A20" : "#8A93A3", "font-weight": g===per ? 700 : 400}));
+  }
+  function serie(dados, cor, nome){
+    var d = dados.map(function(val,i){ return (i?"L":"M") + gx(i).toFixed(1) + " " + gy(val).toFixed(1); }).join(" ");
+    svg.appendChild(el("path",{d:d, fill:"none", stroke:cor, "stroke-width":2, "stroke-linejoin":"round", "stroke-linecap":"round"}));
+    svg.appendChild(el("circle",{cx:gx(11), cy:gy(dados[11]), r:4.5, fill:cor, stroke:"#fff", "stroke-width":2}));
+    svg.appendChild(tx(nome,{x:gx(11)+12, y:gy(dados[11])-4, "font-size":12, "font-weight":600, fill:cor}));
+    svg.appendChild(tx(Math.round(dados[11]).toLocaleString("pt-BR"),{x:gx(11)+12, y:gy(dados[11])+12, "font-size":12, fill:"#5A6271"}));
+    svg.appendChild(el("circle",{cx:gx(per), cy:gy(dados[per]), r:4, fill:cor, stroke:"#fff", "stroke-width":2}));
+  }
+  if(serieOn.sai) serie(vs, "#f47230", "Saídas");
+  if(serieOn.ent) serie(ve, "#257de0", "Entradas");
+}
+
+function ligarGrafico(){
+  var plot = $("plot"), tip = $("tip");
+  function pos(ev){
+    var r = plot.getBoundingClientRect();
+    var px = (ev.clientX - r.left) / r.width * W;
+    var i = Math.round((px - L) / (pw/11));
+    return Math.max(0, Math.min(11, i));
+  }
+  plot.addEventListener("mousemove", function(ev){
+    var i = pos(ev), r = plot.getBoundingClientRect();
+    var te = e(ENT[i]), ts = e(SAI[i]);
+    tip.innerHTML = "<b>" + MES[i] + " de 2026</b>" +
+      '<i style="background:#257de0"></i>Entradas ' + brl(te) + "<br>" +
+      '<i style="background:#f47230"></i>Saídas ' + brl(ts) + "<br>" +
+      '<i style="background:transparent"></i>Geração ' + brl(te-ts);
+    tip.classList.add("on");
+    var xp = gx(i)/W * r.width;
+    tip.style.left = Math.min(Math.max(xp - 80, 4), r.width - 180) + "px";
+    tip.style.top = "6px";
+  });
+  plot.addEventListener("mouseleave", function(){ tip.classList.remove("on"); });
+  plot.addEventListener("click", function(ev){
+    var i = pos(ev);
+    if(i >= 9){ per = i; $("f-periodo").value = String(i); repintar(); aviso("Período trocado para " + MES[i] + ".", "ok"); }
+    else aviso("Nesta demonstração só outubro, novembro e dezembro têm o detalhe aberto.", "wa");
+  });
+  Array.prototype.forEach.call($("leg-fluxo").children, function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-s");
+      if(serieOn[k] && !(serieOn.ent && serieOn.sai)) return;
+      serieOn[k] = !serieOn[k];
+      b.setAttribute("aria-pressed", serieOn[k] ? "true" : "false");
+      grafico();
+    });
+  });
+}
+
+/* ============================================================
+   TELA · DRE
+   ============================================================ */
+var abertas = {};
+function fatorComp(){
+  var c = $("f-comp").value;
+  if(c === "ano") return {f:0.885, rot:MES[per].slice(0,3) + "/2025", mes:per};
+  if(c === "orc") return {f:null,  rot:"Orçamento", mes:per};
+  return {f:1, rot:per>0?MES[per-1]:"—", mes:per-1};
+}
+function pintarDRE(){
+  var atual = montarDRE(per);
+  var cmp = fatorComp(), comp;
+  if(cmp.f === null){
+    /* orçamento: receita 4% acima, despesas 2% abaixo */
+    comp = montarDREOrc(per);
+  } else {
+    comp = montarDRE(cmp.mes < 0 ? per : cmp.mes, cmp.f);
+  }
+  $("th-at").textContent = MES[per].charAt(0).toUpperCase() + MES[per].slice(1);
+  $("th-cp").textContent = cmp.rot.charAt(0).toUpperCase() + cmp.rot.slice(1);
+  $("h-dre").textContent = "Demonstrativo · " + MES[per] + " de 2026 · " + EMPN[emp];
+
+  var lb = lucroBruto(), eb = ebitda(), rl = atual.rl, ll = atual.fim;
+  $("t-dre").innerHTML =
+    tile("Receita líquida", brl(rl), "sobre " + brl(fat()) + " de receita bruta") +
+    tile("Lucro bruto", brl(lb), "Margem de <b>" + pc(lb/rl) + "</b>") +
+    tile("EBITDA", brl(eb), "Margem de <b>" + pc(eb/rl) + "</b>") +
+    tile("Lucro líquido", brl(ll), "Margem de <b>" + pc(ll/rl) + "</b>");
+
+  var html = "", i;
+  for(i = 0; i < atual.linhas.length; i++){
+    var a = atual.linhas[i], b = comp.linhas[i] || {v:0};
+    if(a.tipo === "calc"){
+      html += '<tr class="ind"><td>' + esc(a.nome) + '</td><td class="num">' + pc(a.v/a.rz) +
+              '</td><td class="num pct">—</td><td class="num">' + pc(b.v/(comp.rl||1)) + '</td><td class="num">—</td></tr>';
+      continue;
+    }
+    var vis = a.tipo === "leaf" ? a.sinal * a.v : a.v;
+    var vib = b.tipo === "leaf" ? b.sinal * b.v : b.v;
+    var d = dpc(Math.abs(vis), Math.abs(vib));
+    var cls = a.tipo === "tot" ? "sum" : "ind abre";
+    html += '<tr class="' + cls + '"' + (a.tipo==="leaf" ? ' data-l="' + a.id + '"' : '') + '>' +
+            '<td>' + esc(a.nome) + (a.tipo==="leaf" ? ' <span class="pct">' + (abertas[a.id]?"▾":"▸") + '</span>' : '') + '</td>' +
+            '<td class="num' + (vis<0?" neg":"") + '">' + sbrl(vis) + '</td>' +
+            '<td class="num pct">' + pc(Math.abs(vis)/rl) + '</td>' +
+            '<td class="num' + (vib<0?" neg":"") + '">' + sbrl(vib) + '</td>' +
+            '<td class="num ' + (a.sinal===1?d.c:(d.c==="up"?"down":"up")) + '">' + d.t + '</td></tr>';
+    if(a.tipo === "leaf" && abertas[a.id] && LINHA[a.id].det){
+      repartir(a.v, LINHA[a.id].det).forEach(function(x){
+        html += '<tr class="det"><td>' + esc(x[0]) + '</td><td class="num">' + brl(x[1]) +
+                '</td><td class="num">' + pc(x[1]/rl) + '</td><td class="num">—</td><td class="num">—</td></tr>';
+      });
+    }
+  }
+  $("tb-dre").innerHTML = html;
+}
+function montarDREOrc(mes){
+  var acc = 0, rl = null, linhas = [], i, id;
+  for(i = 0; i < estrutura.length; i++){
+    id = estrutura[i];
+    if(LINHA[id]){
+      var f = LINHA[id].sinal === 1 ? 1.04 : 0.98;
+      var v = Math.round(e(LINHA[id].v[mes] || 0) * f);
+      acc += LINHA[id].sinal * v;
+      linhas.push({id:id, tipo:"leaf", sinal:LINHA[id].sinal, v:v});
+    } else if(id === "mg"){ linhas.push({id:id, tipo:"calc", v:acc, rz:rl}); }
+    else if(SUBT[id]){ if(rl === null) rl = acc; linhas.push({id:id, tipo:"tot", v:acc}); }
+  }
+  return {linhas:linhas, rl:rl === null ? acc : rl, fim:acc};
+}
+
+/* ============================================================
+   TELA · estrutura do DRE (arrastar, apagar, acrescentar)
+   ============================================================ */
+function pintarTree(){
+  var html = "", i;
+  for(i = 0; i < estrutura.length; i++){
+    var id = estrutura[i], o = LINHA[id] || SUBT[id];
+    if(!o) continue;
+    var tipo = LINHA[id] ? "Conta" : (id === "mg" ? "Indicador" : "Subtotal");
+    var cls  = LINHA[id] ? "" : (id === "mg" ? "calc" : "tot");
+    var dir  = LINHA[id] ? (Object.keys(LINHA[id].det||{}).length + " contas") : "soma das linhas acima";
+    html += '<div class="node" draggable="true" data-i="' + i + '">' +
+            '<span class="grip" aria-hidden="true">⠿⠿</span>' +
+            '<span class="tipo ' + cls + '">' + tipo + '</span>' +
+            '<span class="nome">' + esc(o.nome) + '</span>' +
+            '<span class="conta">' + dir + '</span>' +
+            '<button class="x" type="button" data-rm="' + i + '" aria-label="Remover ' + esc(o.nome) + '">✕</button></div>';
+  }
+  $("tree").innerHTML = html;
+
+  var sel = $("f-novo"), op = '<option value="">escolha uma linha…</option>', k;
+  for(k in LINHA) if(estrutura.indexOf(k) < 0) op += '<option value="' + k + '">' + esc(LINHA[k].nome) + '</option>';
+  for(k in SUBT) if(k === "res" || k === "mg") op += '<option value="' + k + '">' + esc(SUBT[k].nome) + '</option>';
+  sel.innerHTML = op;
+}
+function ligarTree(){
+  var arr = null;
+  $("tree").addEventListener("dragstart", function(ev){
+    var nd = ev.target.closest(".node"); if(!nd) return;
+    arr = +nd.getAttribute("data-i"); nd.classList.add("arrastando");
+    ev.dataTransfer.effectAllowed = "move";
+    try{ ev.dataTransfer.setData("text/plain", String(arr)); }catch(x){}
+  });
+  $("tree").addEventListener("dragend", function(){
+    arr = null;
+    Array.prototype.forEach.call($("tree").children, function(c){ c.classList.remove("arrastando","alvo"); });
+  });
+  $("tree").addEventListener("dragover", function(ev){
+    ev.preventDefault();
+    var nd = ev.target.closest(".node"); if(!nd) return;
+    Array.prototype.forEach.call($("tree").children, function(c){ c.classList.remove("alvo"); });
+    nd.classList.add("alvo");
+  });
+  $("tree").addEventListener("drop", function(ev){
+    ev.preventDefault();
+    var nd = ev.target.closest(".node"); if(!nd || arr === null) return;
+    var para = +nd.getAttribute("data-i");
+    var item = estrutura.splice(arr, 1)[0];
+    estrutura.splice(para, 0, item);
+    pintarTree(); pintarDRE();
+    aviso("Linha movida. O DRE já saiu na ordem nova.", "ok");
+  });
+  $("tree").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-rm]"); if(!b) return;
+    var i = +b.getAttribute("data-rm");
+    var id = estrutura[i], o = LINHA[id] || SUBT[id];
+    estrutura.splice(i, 1);
+    pintarTree(); pintarDRE();
+    aviso("“" + o.nome + "” saiu do relatório.", "wa");
+  });
+  $("f-novo").addEventListener("change", function(){
+    var id = this.value; if(!id) return;
+    estrutura.push(id);
+    pintarTree(); pintarDRE();
+    var nos = $("tree").children;
+    if(nos.length) nos[nos.length-1].classList.add("novo");
+    this.value = "";
+    aviso("Linha acrescentada no fim. Arraste para o lugar certo.", "ok");
+  });
+  $("b-reset").addEventListener("click", function(){
+    estrutura = PADRAO.slice(); pintarTree(); pintarDRE();
+    aviso("Estrutura padrão restaurada.", "ok");
+  });
+  $("b-salvar").addEventListener("click", function(){
+    aviso("Estrutura salva. Todo mundo que abrir o DRE vê essa ordem.", "ok");
+  });
+}
+
+/* ============================================================
+   TELA · cobrança
+   ============================================================ */
+function pintarCob(){
+  var faixas = AGING.map(function(a){ return [a[0], e(a[1]), a[2]]; });
+  var total = faixas.reduce(function(s,a){ return s + a[1]; }, 0);
+  var venc  = total - faixas[0][1];
+  var qtd   = e(312);
+
+  $("t-cob").innerHTML =
+    tile("Total em aberto", brl(total), n(qtd) + " títulos") +
+    tile("A vencer", brl(faixas[0][1]), pc(faixas[0][1]/total) + " da carteira") +
+    tile("Vencido", brl(venc), '<b class="down">' + pc(venc/total) + "</b> da carteira") +
+    tile("Prazo médio de recebimento", PMR[emp] + " dias", '<b class="up">▼ 4 dias</b> sobre novembro');
+
+  var maior = Math.max.apply(null, faixas.map(function(a){ return a[1]; }));
+  var cores = ["#BBD6F5","#7FB0EB","#4A8EE4","#2168BE","#14487F"];
+  $("bars-cob").innerHTML = faixas.map(function(a,i){
+    return '<button class="bar-row" type="button" data-f="' + a[2] + '" aria-pressed="' + (faixaSel===a[2]) + '">' +
+           '<span class="k">' + a[0] + '</span>' +
+           '<span class="bar-track"><span class="bar-fill" style="width:' + (a[1]/maior*100).toFixed(1) + '%;background:' + cores[i] + '"></span></span>' +
+           '<span class="v">' + brl(a[1]) + '</span></button>';
+  }).join("");
+
+  var lista = TITULOS.filter(function(t){
+    return (emp === 0 || t.u === emp) && (!faixaSel || t.f === faixaSel);
+  });
+  $("tb-cob").innerHTML = lista.length ? lista.map(function(t){
+    return '<tr><td>' + esc(t.c) + '</td><td>' + (t.u===1?"Matriz":"Litoral") + '</td>' +
+           '<td class="num">' + brl(t.v) + '</td><td class="num">' + t.d + '</td>' +
+           '<td class="num">' + (t.a ? t.a + " dias" : "—") + '</td>' +
+           '<td class="num"><span class="chip ' + t.s[1] + '">' + t.s[0] + '</span></td></tr>';
+  }).join("") : '<tr><td colspan="6" class="vazio">Nenhum título nessa faixa para a empresa selecionada.</td></tr>';
+
+  var nome = faixaSel ? (AGING.filter(function(a){return a[2]===faixaSel;})[0]||["",0,""])[0] : "";
+  $("n-cob").textContent = (faixaSel ? "faixa: " + nome : "todas as faixas") + " · " + lista.length + " títulos listados";
+}
+function ligarCob(){
+  $("bars-cob").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-f]"); if(!b) return;
+    var f = b.getAttribute("data-f");
+    faixaSel = (faixaSel === f) ? "" : f;
+    pintarCob();
+  });
+  $("b-regua").addEventListener("click", function(){
+    var b = this; b.disabled = true; b.textContent = "Disparando…";
+    var alvo = TITULOS.filter(function(t){ return (emp===0||t.u===emp) && t.a > 0; }).length;
+    setTimeout(function(){
+      b.disabled = false; b.textContent = "Disparar régua de cobrança";
+      aviso("Régua disparada: " + alvo + " clientes receberam e-mail e mensagem com a 2ª via.", "ok");
+    }, 1400);
+  });
+}
+
+/* ============================================================
+   TELA · pagamentos
+   ============================================================ */
+function pintarPag(){
+  var saldo = e(SALDO), rec = e(RECEBER);
+  var itens = PAGTOS.map(function(p){ return {d:p.d, f:p.f, c:p.c, v:e(p.v), on:p.on}; });
+  var totJanela = itens.reduce(function(s,p){ return s + p.v; }, 0);
+  var marcado   = itens.reduce(function(s,p){ return s + (p.on ? p.v : 0); }, 0);
+  var proj = saldo + rec - marcado;
+  var corr = saldo, minimo = saldo, diaMin = '';
+  itens.forEach(function(p){ if(p.on){ corr -= p.v; if(corr < minimo){ minimo = corr; diaMin = p.d.split(' ')[0]; } } });
+
+  $("t-pag").innerHTML =
+    tile("Saldo hoje", brl(saldo), (emp===0?"5":"3") + " contas correntes") +
+    tile("A receber em 7 dias", brl(rec), e(67) + " títulos") +
+    tile("Marcado para pagar", brl(marcado), itens.filter(function(p){return p.on;}).length + " de " + itens.length + " títulos · " + brl(totJanela) + " na janela") +
+    tile("Saldo projetado", brl(proj),
+      minimo < 0 ? '<b class="down">Caixa negativo em ' + diaMin + '</b> antes de entrar o recebimento'
+      : (minimo < e(50000) ? '<b class="down">Caixa apertado em ' + diaMin + '</b> no meio da semana'
+      : '<b class="up">Sem aperto de caixa</b> na janela'));
+
+  var corrente = saldo, html = "";
+  itens.forEach(function(p, i){
+    if(p.on) corrente -= p.v;
+    var cor = corrente < 0 ? "neg" : (corrente < e(50000) ? "" : "");
+    var est = corrente < 0 ? '<span class="chip c-cr">negativo</span> ' : (corrente < e(50000) ? '<span class="chip c-wa">apertado</span> ' : "");
+    html += '<tr><td class="mid"><button class="sw" type="button" role="switch" aria-checked="' + p.on +
+            '" data-p="' + i + '" aria-label="Pagar ' + esc(p.f) + '"></button></td>' +
+            '<td>' + p.d + '</td><td>' + esc(p.f) + '</td><td>' + p.c + '</td>' +
+            '<td class="num">' + brl(p.v) + '</td>' +
+            '<td class="num ' + cor + '">' + est + (p.on ? sbrl(corrente) : '<span class="pct">' + sbrl(corrente) + '</span>') + '</td></tr>';
+  });
+  $("tb-pag").innerHTML = html;
+}
+function ligarPag(){
+  $("tb-pag").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-p]"); if(!b) return;
+    var i = +b.getAttribute("data-p");
+    PAGTOS[i].on = !PAGTOS[i].on;
+    pintarPag(); pintarStudio();
+  });
+  $("b-todos").addEventListener("click", function(){
+    PAGTOS.forEach(function(p){ p.on = true; });
+    pintarPag(); pintarStudio(); aviso("Todos os títulos da semana foram marcados.", "wa");
+  });
+  $("b-nenhum").addEventListener("click", function(){
+    PAGTOS.forEach(function(p){ p.on = false; });
+    pintarPag(); pintarStudio(); aviso("Nenhum título marcado. O saldo projetado é o caixa cheio.", "ok");
+  });
+}
+
+/* ============================================================
+   TELA · boletos e portais
+   ============================================================ */
+function divsVisiveis(){ return DIVS.filter(function(d){ return emp === 0 || d.u === emp; }); }
+function pintarBoletos(){
+  var vis = divsVisiveis();
+  $("portais").innerHTML = PORTAIS.map(function(p, i){
+    var q = vis.filter(function(d){ return d.p === p.n; }).length;
+    return '<div class="portal" data-pt="' + i + '">' +
+      '<div class="pn"><strong>' + esc(p.n) + '</strong><span class="chip ' + p.s[1] + '">' + p.s[0] + '</span></div>' +
+      '<dl><dt>Última leitura</dt><dd>' + p.l + '</dd>' +
+      '<dt>Títulos baixados</dt><dd>' + n(e(p.t)) + '</dd>' +
+      '<dt>Divergências</dt><dd>' + q + '</dd></dl>' +
+      '<div class="prog"><i style="width:0"></i></div>' +
+      '<button class="bt" type="button" data-ler="' + i + '" style="width:100%;justify-content:center">Rodar leitura agora</button></div>';
+  }).join("");
+
+  $("tb-div").innerHTML = vis.length ? vis.map(function(d, i){
+    var dif = d.x ? '<span class="chip ' + d.x[1] + '">' + d.x[0] + '</span>'
+                  : '<span class="neg">' + sbrl(e(d.ve) - e(d.vp)) + '</span>';
+    return '<tr><td>' + d.t + '</td><td>' + esc(d.p) + '</td>' +
+           '<td class="num">' + brl(e(d.vp)) + '</td>' +
+           '<td class="num">' + (d.ve === null ? "—" : brl(e(d.ve))) + '</td>' +
+           '<td class="num">' + dif + '</td>' +
+           '<td class="num"><button class="bt lnk" type="button" data-conc="' + d.t + '">Conciliar</button></td></tr>';
+  }).join("") : '<tr><td colspan="6" class="vazio">Nada pendente. Os robôs fecharam tudo sozinhos.</td></tr>';
+  $("n-div").textContent = vis.length + (vis.length === 1 ? " título precisa de gente" : " títulos precisam de gente");
+}
+function ligarBoletos(){
+  $("portais").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-ler]"); if(!b) return;
+    var i = +b.getAttribute("data-ler");
+    var card = b.closest(".portal"), barra = card.querySelector(".prog i");
+    b.disabled = true; b.textContent = "Lendo o portal…";
+    var p = 0;
+    var t = setInterval(function(){
+      p += 7 + Math.random()*11;
+      barra.style.width = Math.min(p, 100) + "%";
+      if(p >= 100){
+        clearInterval(t);
+        var achou = 2 + Math.floor(Math.random()*9);
+        PORTAIS[i].t += achou;
+        PORTAIS[i].l = "agora mesmo";
+        PORTAIS[i].s = ["Em dia","c-ok"];
+        pintarBoletos();
+        aviso(PORTAIS[i].n + ": leitura concluída, " + achou + " títulos novos baixados e conciliados.", "ok");
+      }
+    }, 90);
+  });
+  $("tb-div").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-conc]"); if(!b) return;
+    var t = b.getAttribute("data-conc");
+    DIVS = DIVS.filter(function(d){ return d.t !== t; });
+    pintarBoletos();
+    aviso("Título " + t + " conciliado manualmente e baixado no ERP.", "ok");
+  });
+}
+
+/* ============================================================
+   TELA · estoque
+   ============================================================ */
+var FILTROS_EST = [["","Todos"],["repor","Repor já"],["atencao","Atenção"],["excesso","Excesso"],["parado","Parado"],["ok","Saudável"]];
+function pintarEstoque(){
+  $("t-est").innerHTML =
+    tile("Valor em estoque", brl(e(VAL_EST)), n(e(1284)) + " SKUs ativos") +
+    tile("Cobertura média", "47 dias", "Meta da empresa: 40 dias") +
+    tile("Itens parados", brl(e(PARADO)), '<b class="down">' + pc(PARADO/VAL_EST) + "</b> sem giro há 90 dias") +
+    tile("Risco de ruptura", e(RUPTURA) + " itens", "Cobertura abaixo de 10 dias");
+
+  $("chips-est").innerHTML = FILTROS_EST.map(function(f){
+    var q = f[0] ? ITENS.filter(function(i){ return i.k === f[0]; }).length : ITENS.length;
+    return '<button class="chip-f" type="button" data-k="' + f[0] + '" aria-pressed="' + (estK===f[0]) + '">' + f[1] + ' · ' + q + '</button>';
+  }).join("");
+
+  var q = estQ.trim().toLowerCase();
+  var lista = ITENS.filter(function(i){
+    return (!estK || i.k === estK) && (!q || i.p.toLowerCase().indexOf(q) >= 0);
+  });
+  $("tb-est").innerHTML = lista.length ? lista.map(function(i){
+    return '<tr><td>' + esc(i.p) + '</td><td class="num">' + n(e(i.q)) + ' un</td>' +
+           '<td class="num">' + n(e(i.g)) + ' un</td>' +
+           '<td class="num">' + (i.cb === null ? "—" : i.cb + " dias") + '</td>' +
+           '<td class="num">' + (i.pa ? brl(e(i.pa)) : "—") + '</td>' +
+           '<td class="num"><span class="chip ' + i.s[1] + '">' + i.s[0] + '</span></td></tr>';
+  }).join("") : '<tr><td colspan="6" class="vazio">Nenhum produto com esse filtro.</td></tr>';
+}
+function ligarEstoque(){
+  $("chips-est").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-k]"); if(!b) return;
+    estK = b.getAttribute("data-k"); pintarEstoque();
+  });
+  $("q-est").addEventListener("input", function(){ estQ = this.value; pintarEstoque(); });
+}
+
+/* ============================================================
+   TELA · vendas
+   ============================================================ */
+function pintarVendas(){
+  var f = fat(), ped = e(PED[per]), cli = e(CLA[per]);
+  var fa = per > 8 ? e(LINHA.rb.v[per-1]) : null;
+  var pa = per > 8 ? e(PED[per-1]) : null;
+  var df = dpc(f, fa), dp = dpc(ped, pa);
+  var tk = f/ped, tka = fa ? fa/pa : null;
+  var dt = dpc(tk, tka);
+
+  $("t-ven").innerHTML =
+    tile("Faturamento · " + MES[per], brl(f), '<b class="' + df.c + '">' + seta(df) + df.t + "</b> sobre o mês anterior") +
+    tile("Pedidos", n(ped), '<b class="' + dp.c + '">' + seta(dp) + dp.t + "</b> sobre o mês anterior") +
+    tile("Ticket médio", brl(tk), '<b class="' + dt.c + '">' + seta(dt) + dt.t + "</b> sobre o mês anterior") +
+    tile("Clientes ativos", n(cli), e(12) + " novos no mês");
+
+  var g = $("f-grupo").value;
+  var linhas = repartir(f, GRUPOS[g]);
+  var maior = Math.max.apply(null, linhas.map(function(l){ return l[1]; }));
+  $("bars-ven").innerHTML = linhas.map(function(l, i){
+    return '<div class="bar-row"><span class="k">' + esc(l[0]) + '</span>' +
+           '<span class="bar-track"><span class="bar-fill" style="width:' + (l[1]/maior*100).toFixed(1) +
+           '%;background:' + (i === linhas.length-1 ? "#9FC4EF" : "#257de0") + '"></span></span>' +
+           '<span class="v">' + brl(l[1]) + '</span></div>';
+  }).join("");
+
+  var fp = PED[per]/PED[11], soma = 0, sp = 0;
+  var html = CLIENTES.map(function(c){
+    var v = Math.round(f * c[1]), q = Math.max(1, Math.round(e(c[2]) * fp));
+    soma += v; sp += q;
+    return '<tr><td>' + esc(c[0]) + '</td><td class="num">' + brl(v) + '</td><td class="num">' + q + '</td></tr>';
+  }).join("");
+  $("tb-cli").innerHTML = html + '<tr class="sum"><td>Top 5</td><td class="num">' + brl(soma) + '</td><td class="num">' + sp + '</td></tr>';
+  $("n-ven").textContent = MES[per];
+}
+
+/* ============================================================
+   TELA · acesso
+   ============================================================ */
+function pintarAcesso(){
+  var lib = 0;
+  $("tb-ace").innerHTML = PESSOAS.map(function(p, i){
+    return '<tr><td>' + esc(p.n) + '</td><td>' + p.f + '</td>' + p.p.map(function(v, j){
+      if(v) lib++;
+      return '<td class="mid"><button class="sw" type="button" role="switch" aria-checked="' + (v?"true":"false") +
+             '" data-a="' + i + '-' + j + '" aria-label="' + esc(p.n) + ' · ' + TELAS_A[j] + '"></button></td>';
+    }).join("") + '</tr>';
+  }).join("");
+  $("n-ace").textContent = lib + " de " + (PESSOAS.length * TELAS_A.length) + " permissões liberadas";
+}
+function ligarAcesso(){
+  $("tb-ace").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-a]"); if(!b) return;
+    var k = b.getAttribute("data-a").split("-"), i = +k[0], j = +k[1];
+    PESSOAS[i].p[j] = PESSOAS[i].p[j] ? 0 : 1;
+    pintarAcesso();
+    aviso(PESSOAS[i].n + (PESSOAS[i].p[j] ? " agora enxerga " : " não enxerga mais ") + TELAS_A[j] + ".", PESSOAS[i].p[j] ? "ok" : "wa");
+  });
+}
+
+/* ============================================================
+   TELA · studio
+   ============================================================ */
+var METRICAS = {
+  fat  : {l:"Faturamento",            v:function(){ return brl(fat()); }},
+  marg : {l:"Margem bruta",           v:function(){ return pc(lucroBruto()/recLiq()); }},
+  inad : {l:"Inadimplência",          v:function(){ var t = AGING.reduce(function(s,a){return s+a[1];},0); return pc((t-AGING[0][1])/t); }},
+  tkt  : {l:"Ticket médio",           v:function(){ return brl(fat()/e(PED[per])); }},
+  ebi  : {l:"EBITDA",                 v:function(){ return brl(ebitda()); }},
+  ger  : {l:"Geração de caixa",       v:function(){ return brl(e(ENT[per]) - e(SAI[per])); }},
+  proj : {l:"Saldo projetado",        v:function(){ var m = PAGTOS.reduce(function(s,p){return s+(p.on?e(p.v):0);},0); return brl(e(SALDO)+e(RECEBER)-m); }, wide:true},
+  venc : {l:"Títulos vencidos",       v:function(){ var t = AGING.reduce(function(s,a){return s+e(a[1]);},0); return brl(t - e(AGING[0][1])); }, wide:true},
+  cob  : {l:"Cobertura de estoque",   v:function(){ return "47 dias"; }, wide:true},
+  ped  : {l:"Pedidos",                v:function(){ return n(e(PED[per])); }},
+  cli  : {l:"Clientes ativos",        v:function(){ return n(e(CLA[per])); }},
+  spark: {l:"Entradas por mês",       tipo:"spark", wide:true, tall:true}
+};
+var painel = ["fat","marg","inad","tkt","spark","proj","venc","cob","ped","cli"];
+var selW = 2;
+
+function pintarStudio(){
+  $("blocos").innerHTML = Object.keys(METRICAS).map(function(k){
+    return '<button class="blk" type="button" data-add="' + k + '"><b>＋</b>' + METRICAS[k].l + '</button>';
+  }).join("");
+
+  $("canvas").innerHTML = painel.map(function(k, i){
+    var m = METRICAS[k]; if(!m) return "";
+    var cls = "w" + (m.wide ? " wide" : "") + (m.tall ? " tall" : "") + (i === selW ? " sel" : "");
+    var corpo;
+    if(m.tipo === "spark"){
+      var vals = ENT.map(function(v){ return e(v); });
+      var mx = Math.max.apply(null, vals);
+      corpo = '<div class="spark">' + vals.map(function(v, j){
+        return '<i style="height:' + (v/mx*100).toFixed(0) + '%;background:' + (j === per ? "#257de0" : "#7FB0EB") + '"></i>';
+      }).join("") + '</div>';
+    } else {
+      corpo = '<div class="wv">' + m.v() + '</div>';
+    }
+    return '<div class="w ' + cls.slice(2) + '" draggable="true" data-w="' + i + '" tabindex="0">' +
+           '<button class="x" type="button" data-del="' + i + '" aria-label="Remover ' + m.l + '">✕</button>' +
+           '<div class="wl">' + m.l + '</div>' + corpo + '</div>';
+  }).join("");
+}
+function ligarStudio(){
+  var arr = null;
+  $("blocos").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-add]"); if(!b) return;
+    painel.push(b.getAttribute("data-add"));
+    selW = painel.length - 1;
+    pintarStudio();
+    var ws = $("canvas").children;
+    if(ws.length) ws[ws.length-1].classList.add("novo");
+    aviso("“" + METRICAS[b.getAttribute("data-add")].l + "” entrou no painel.", "ok");
+  });
+  $("canvas").addEventListener("click", function(ev){
+    var d = ev.target.closest("[data-del]");
+    if(d){ var i = +d.getAttribute("data-del"); var m = METRICAS[painel[i]];
+      painel.splice(i, 1); if(selW >= painel.length) selW = painel.length - 1;
+      pintarStudio(); aviso("“" + m.l + "” saiu do painel.", "wa"); return; }
+    var w = ev.target.closest("[data-w]"); if(!w) return;
+    selW = +w.getAttribute("data-w"); pintarStudio();
+  });
+  $("canvas").addEventListener("dragstart", function(ev){
+    var w = ev.target.closest("[data-w]"); if(!w) return;
+    arr = +w.getAttribute("data-w"); w.classList.add("arrastando");
+    ev.dataTransfer.effectAllowed = "move";
+    try{ ev.dataTransfer.setData("text/plain", String(arr)); }catch(x){}
+  });
+  $("canvas").addEventListener("dragend", function(){
+    arr = null;
+    Array.prototype.forEach.call($("canvas").children, function(c){ c.classList.remove("arrastando","alvo"); });
+  });
+  $("canvas").addEventListener("dragover", function(ev){
+    ev.preventDefault();
+    var w = ev.target.closest("[data-w]"); if(!w) return;
+    Array.prototype.forEach.call($("canvas").children, function(c){ c.classList.remove("alvo"); });
+    w.classList.add("alvo");
+  });
+  $("canvas").addEventListener("drop", function(ev){
+    ev.preventDefault();
+    var w = ev.target.closest("[data-w]"); if(!w || arr === null) return;
+    var para = +w.getAttribute("data-w");
+    var it = painel.splice(arr, 1)[0];
+    painel.splice(para, 0, it);
+    selW = para; pintarStudio();
+  });
+  $("b-painel").addEventListener("click", function(){
+    aviso("Painel salvo com " + painel.length + " blocos. Ele abre assim no próximo acesso.", "ok");
+  });
+}
+
+/* ============================================================
+   topo, navegação e repintura geral
+   ============================================================ */
+var TITULOS_V = {
+  fluxo:"Fluxo de caixa", dre:"DRE e DFC", estrutura:"Estrutura do DRE",
+  cobranca:"Cobrança", pagar:"Programação de pagamentos", boletos:"Boletos e portais",
+  estoque:"Estoque", vendas:"Vendas", acesso:"Acesso por pessoa", studio:"Studio de painéis"
+};
+var COM_PERIODO = {fluxo:1, dre:1, vendas:1, studio:1};
+
+function repintar(){
+  pintarFluxo(); pintarDRE(); pintarTree(); pintarCob(); pintarPag();
+  pintarBoletos(); pintarEstoque(); pintarVendas(); pintarAcesso(); pintarStudio();
+  $("ctx-sub").textContent = EMPS[emp];
+}
+function mostrar(){
+  var h = (location.hash || "#fluxo").slice(1);
+  if(!TITULOS_V[h]) h = "fluxo";
+  Object.keys(TITULOS_V).forEach(function(v){
+    $("v-" + v).classList.toggle("on", v === h);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".rail a"), function(a){
+    a.classList.toggle("on", a.getAttribute("href") === "#" + h);
+  });
+  $("crumb").innerHTML = TITULOS_V[h] + ' <span>/ ' + EMPN[emp] + '</span>';
+  $("fld-periodo").style.display = COM_PERIODO[h] ? "" : "none";
+}
+
+$("f-empresa").addEventListener("change", function(){
+  emp = +this.value; repintar(); mostrar();
+  aviso("Filtro trocado para " + EMPN[emp] + ". Toda a tela recalculou.", "ok");
+});
+$("f-periodo").addEventListener("change", function(){
+  per = +this.value; repintar();
+  aviso("Período: " + MES[per] + " de 2026.", "ok");
+});
+$("f-comp").addEventListener("change", pintarDRE);
+$("f-grupo").addEventListener("change", pintarVendas);
+$("b-exp").addEventListener("click", function(){
+  aviso("Planilha do DRE de " + MES[per] + " gerada. Na versão real ela cai no seu e-mail.", "ok");
+});
+$("tb-dre").addEventListener("click", function(ev){
+  var tr = ev.target.closest("[data-l]"); if(!tr) return;
+  var id = tr.getAttribute("data-l");
+  abertas[id] = !abertas[id];
+  pintarDRE();
+});
+$("b-sinc").addEventListener("click", function(){
+  var b = this, pill = $("pill");
+  b.disabled = true;
+  pill.className = "pill busy"; pill.innerHTML = '<i class="dot"></i>Sincronizando…';
+  setTimeout(function(){
+    var d = new Date();
+    var hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    $("sinc").textContent = "Última sincronização com o ERP: hoje, " + hh;
+    pill.className = "pill"; pill.innerHTML = '<i class="dot"></i>Sincronizado';
+    b.disabled = false;
+    aviso("Sincronizado com o ERP. 1.284 lançamentos lidos em 6 segundos.", "ok");
+  }, 1700);
+});
+
+window.addEventListener("hashchange", mostrar);
+
+ligarGrafico(); ligarTree(); ligarCob(); ligarPag();
+ligarBoletos(); ligarEstoque(); ligarAcesso(); ligarStudio();
+repintar(); mostrar();
+})();
+</script>
+</body>
+</html>

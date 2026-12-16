@@ -1,0 +1,9 @@
+{
+  // Site institucional da Domenech Automações.
+  // Só arquivos estáticos: não há código de servidor.
+  "name": "www",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./public"
+  }
+}

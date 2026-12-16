@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domenech · Automações, softwares e apps</title>
+<meta name="description" content="Automações de ERP, painéis financeiros sob medida, robôs de coleta e apps para pequenas e médias empresas. Atendimento 100% remoto para todas as regiões do Brasil. Teste o painel navegável.">
+<link rel="canonical" href="https://www.domenech.workers.dev/">
+<link rel="icon" type="image/png" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="theme-color" content="#091626">
+<meta name="author" content="Emerson D. Junior">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Domenech Automações">
+<meta property="og:url" content="https://www.domenech.workers.dev/">
+<meta property="og:title" content="Domenech · Automações, softwares e apps">
+<meta property="og:description" content="Se alguém repete a mesma tarefa todo mês, isso já podia ser um robô. Automações de ERP, painéis financeiros e apps sob medida.">
+<meta property="og:image" content="https://www.domenech.workers.dev/og-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Marca Domenech — automações, softwares e apps">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Domenech · Automações, softwares e apps">
+<meta name="twitter:description" content="Se alguém repete a mesma tarefa todo mês, isso já podia ser um robô.">
+<meta name="twitter:image" content="https://www.domenech.workers.dev/og-v2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+  /* Paleta tirada do logo: marinho profundo, ciano como acento único e violeta como apoio. */
+  :root{
+    --bg:#091626;
+    --surface:#0E2239;
+    --surface-2:#143052;
+    --line:#1B3A5C;
+    --ink:#F7FBFF;
+    --muted:#93ACC8;
+    --accent:#2FC6F2;
+    --accent-2:#A06CF5;
+    --deep:#4766D6;
+    --ok:#4ADE80;
+    --warn:#FBBF4C;
+    --crit:#FB7185;
+    --display:'Space Grotesk','Segoe UI',system-ui,sans-serif;
+    --body:'Inter','Segoe UI',system-ui,sans-serif;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{width:100%;max-width:1140px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-0.02em;text-wrap:balance;margin:0}
+  p{margin:0}
+  img{max-width:100%;display:block}
+  a{color:var(--accent)}
+  a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .eyebrow{font-family:var(--display);font-size:13px;font-weight:500;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent)}
+
+  header{position:sticky;top:0;z-index:30;background:rgba(9,22,38,0.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;height:70px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+  .brand img{width:38px;height:38px;border-radius:7px}
+  .brand b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:0.02em;display:block;line-height:1.15}
+  .brand small{font-size:9.5px;letter-spacing:0.13em;text-transform:uppercase;color:var(--muted);display:block}
+  nav{display:none;gap:26px}
+  nav a{color:var(--muted);text-decoration:none;font-size:15px;font-weight:500}
+  nav a:hover{color:var(--ink)}
+  @media(min-width:900px){nav{display:flex}}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 26px;border-radius:4px;font-family:var(--display);font-size:16px;font-weight:700;text-decoration:none;border:2px solid var(--accent);cursor:pointer}
+  .btn-primary{background:var(--accent);color:#06121F;border-color:var(--accent)}
+  .btn-primary:hover{background:#5AD6F7;border-color:#5AD6F7}
+  .btn-ghost{background:transparent;color:var(--accent)}
+  .btn-ghost:hover{background:rgba(47,198,242,0.12)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:14px}
+
+  .hero{padding:70px 0 62px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;top:-220px;right:-180px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(47,198,242,0.13),rgba(160,108,245,0.06) 45%,transparent 70%);pointer-events:none}
+  .hero .wrap{position:relative;z-index:1}
+  .hero h1{font-size:40px;line-height:1.08;margin:22px 0 24px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p.lead{font-size:20px;line-height:1.55;color:var(--muted);max-width:60ch;margin-bottom:34px}
+  .hero-note{margin-top:26px;font-size:15px;color:var(--muted)}
+  @media(min-width:760px){.hero{padding:100px 0 86px}.hero h1{font-size:64px}.hero p.lead{font-size:23px}}
+
+  section{padding:62px 0;border-bottom:1px solid var(--line)}
+  .sec-head{max-width:64ch;margin-bottom:38px}
+  .sec-head h2{font-size:31px;line-height:1.15;margin:18px 0 16px}
+  .sec-head p{color:var(--muted);font-size:18px}
+  @media(min-width:760px){section{padding:90px 0}.sec-head h2{font-size:42px}}
+
+  .cards{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:820px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:6px;padding:26px 24px}
+  .card h3{font-size:19px;margin-bottom:12px;line-height:1.3}
+  .card p{color:var(--muted);font-size:16px}
+
+  .svc{display:grid;grid-template-columns:1fr;gap:34px;align-items:start}
+  @media(min-width:980px){.svc{grid-template-columns:1fr 1fr;gap:54px;align-items:center}.svc.flip .svc-text{order:2}}
+  .svc-num{font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:0.16em;color:var(--accent);display:block;margin-bottom:14px}
+  .svc h3{font-size:27px;line-height:1.15;margin-bottom:18px}
+  @media(min-width:760px){.svc h3{font-size:35px}}
+  .svc p{color:var(--muted);margin-bottom:16px}
+  .svc strong{color:var(--ink);font-weight:600}
+  ul.ticks{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-direction:column;gap:13px}
+  ul.ticks li{display:flex;gap:13px;align-items:flex-start;font-size:16px;color:var(--ink)}
+  ul.ticks svg{flex:0 0 18px;margin-top:5px}
+
+  /* ---------- painel animado das automações ---------- */
+  .screen{background:#071220;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px rgba(47,198,242,0.07),0 18px 50px rgba(0,0,0,0.4)}
+  .screen-bar{display:flex;align-items:center;gap:7px;padding:11px 14px;background:#0C1E33;border-bottom:1px solid var(--line)}
+  .screen-bar i{width:10px;height:10px;border-radius:50%;background:#24405F}
+  .screen-bar span{margin-left:8px;font-size:12px;color:var(--muted);font-family:var(--display)}
+  .tabs{display:flex;gap:6px;padding:12px 16px 0;flex-wrap:wrap}
+  .tabs b{
+    font-family:var(--display);font-size:10.5px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+    padding:5px 9px;border-radius:3px;background:#102740;color:#6D87A6;border:1px solid transparent;
+  }
+  .tabs b.on{background:rgba(47,198,242,0.16);color:var(--accent);border-color:rgba(47,198,242,0.45)}
+  .screen-body{padding:16px 20px 20px;min-height:300px}
+  .run-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:11px}
+  .run-top b{font-family:var(--display);font-size:15.5px}
+  .run-top em{font-style:normal;color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+  .track{height:7px;background:#10243A;border-radius:99px;overflow:hidden;margin-bottom:17px}
+  .track i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--deep));border-radius:99px;width:0;transition:width .5s ease}
+  .log{display:flex;flex-direction:column;gap:9px;font-size:14.5px;font-variant-numeric:tabular-nums}
+  .log div{display:flex;gap:10px;align-items:flex-start;color:var(--muted)}
+  .log b{font-weight:700;flex:0 0 16px;text-align:center}
+  .log .ok b{color:var(--ok)}
+  .log .wa b{color:var(--warn)}
+  .log .cr b{color:var(--crit)}
+  .log span{color:var(--ink);flex:0 0 auto}
+  .log small{font-size:13.5px}
+  .cap{background:linear-gradient(90deg,rgba(47,198,242,0.17),rgba(160,108,245,0.12));border-top:1px solid rgba(47,198,242,0.3);color:var(--ink);padding:15px 20px;font-family:var(--display);font-weight:700;font-size:16.5px;line-height:1.35;min-height:64px;display:flex;align-items:center}
+  .screen-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;background:#0C1E33;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+
+  /* ---------- tour das telas ---------- */
+  .stage{position:relative;width:100%;aspect-ratio:1440/980;background:#F6F7F9;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:zoom-in}
+  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top left;opacity:0;transition:opacity .18s ease}
+  .stage img.on{opacity:1}
+  .stage .zoom{position:absolute;right:10px;bottom:10px;background:rgba(9,22,38,0.88);color:var(--ink);border:1px solid rgba(47,198,242,0.4);border-radius:4px;padding:8px 12px;font-size:12.5px;font-family:var(--display);font-weight:700;cursor:pointer}
+  .tour-cap{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin:18px 0 4px}
+  .tour-cap h3{font-size:22px}
+  .tour-cap span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tour-txt{color:var(--muted);font-size:17px;max-width:68ch;min-height:54px}
+  .tour-ctrl{display:flex;gap:10px;margin-top:18px}
+  .tour-ctrl button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:4px;min-height:44px;min-width:44px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .tour-ctrl button:hover{border-color:var(--accent);color:var(--accent)}
+  .funcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:26px}
+  @media(min-width:680px){.funcs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1000px){.funcs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .funcs button{text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--muted);padding:13px 14px;border-radius:5px;cursor:pointer;font-family:var(--body);font-size:14.5px;min-height:62px;line-height:1.3;display:flex;flex-direction:column;gap:4px}
+  .funcs button em{font-style:normal;font-family:var(--display);font-size:11px;letter-spacing:0.12em;color:#5D7797}
+  .funcs button:hover{border-color:#33577E;color:var(--ink)}
+  .funcs button[aria-selected="true"]{background:rgba(47,198,242,0.13);border-color:var(--accent);color:var(--ink);font-weight:600}
+  .funcs button[aria-selected="true"] em{color:var(--accent)}
+
+  .lb{position:fixed;inset:0;z-index:60;background:rgba(5,10,18,0.96);display:none;overflow:auto;padding:16px}
+  .lb.on{display:block}
+  .lb img{width:1440px;max-width:none}
+  .lb-close{position:fixed;top:14px;right:14px;z-index:61;background:var(--accent);color:#06121F;border:none;border-radius:4px;padding:12px 18px;font-family:var(--display);font-weight:700;font-size:15px;cursor:pointer;min-height:48px}
+  .lb-hint{position:fixed;top:20px;left:16px;z-index:61;color:var(--muted);font-size:13px}
+
+  .steps{display:grid;grid-template-columns:1fr;gap:2px;background:var(--line)}
+  @media(min-width:940px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .step{background:var(--bg);padding:28px 24px}
+  .step .n{font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:0.16em;color:var(--accent);display:block;margin-bottom:14px}
+  .step h3{font-size:18px;line-height:1.3;margin-bottom:10px}
+  .step p{color:var(--muted);font-size:15px}
+
+  .faq{display:flex;flex-direction:column;gap:2px;background:var(--line);max-width:880px;border-radius:6px;overflow:hidden}
+  details{background:var(--bg)}
+  summary{cursor:pointer;list-style:none;padding:23px 56px 23px 22px;position:relative;font-family:var(--display);font-size:18px;font-weight:700;line-height:1.35}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:20px;top:20px;font-size:26px;font-weight:500;color:var(--accent);line-height:1}
+  details[open] summary::after{content:"\2212"}
+  details .answer{padding:0 22px 25px;color:var(--muted);max-width:64ch}
+  details .answer p + p{margin-top:12px}
+
+  .contato{background:linear-gradient(140deg,#0C2039 0%,#13275A 55%,#1B2A62 100%);border-bottom:none;position:relative;overflow:hidden}
+  .contato::after{content:"";position:absolute;bottom:-260px;left:-140px;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(47,198,242,0.16),transparent 68%);pointer-events:none}
+  .contato .wrap{position:relative;z-index:1}
+  .contato h2{font-size:33px;line-height:1.1;max-width:18ch}
+  @media(min-width:760px){.contato h2{font-size:50px}}
+  .contato p.lead{font-size:19px;color:#BFD4EA;max-width:52ch;margin:20px 0 32px}
+  .contato .fine{margin-top:28px;font-size:15px;color:#BFD4EA}
+  .contato .fine strong,.contato .fine a{color:var(--ink)}
+
+  footer{padding:38px 0;font-size:14px;color:var(--muted)}
+  .foot{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center}
+  .foot .fb{display:flex;align-items:center;gap:10px}
+  .foot .fb img{width:30px;height:30px;border-radius:6px}
+  footer a{color:var(--muted);text-decoration:none}
+  footer a:hover{color:var(--ink)}
+  .disc{margin-top:16px;font-size:12.5px;color:#64809F;max-width:72ch}
+
+  /* ---------- demonstração navegável ---------- */
+  .demo-wide{width:100%;max-width:1480px;margin:0 auto;padding:0 20px}
+  .aviso{display:flex;gap:14px;align-items:flex-start;background:rgba(160,108,245,0.11);border:1px solid rgba(160,108,245,0.42);border-radius:6px;padding:16px 18px;margin-bottom:22px;max-width:76ch}
+  .aviso svg{flex:0 0 20px;margin-top:3px}
+  .aviso p{font-size:15.5px;color:#C6D8EC;line-height:1.5}
+  .aviso strong{color:var(--ink);font-weight:600}
+  .palco{position:relative;width:100%;aspect-ratio:1440/980;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#F6F7F9;box-shadow:0 18px 50px rgba(0,0,0,0.38)}
+  .palco iframe{width:1440px;height:980px;border:0;transform-origin:top left;display:block}
+  .demo-pe{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:16px;font-size:14.5px;color:var(--muted)}
+  .so-grande{display:none}
+  @media(min-width:900px){.so-grande{display:block}.so-pequena{display:none}}
+  .demo-cartao{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .demo-cartao img{width:100%;height:auto;border-bottom:1px solid var(--line)}
+  .demo-cartao .corpo{padding:22px 20px}
+  .demo-cartao p{color:var(--muted);font-size:16px;margin-bottom:18px}
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#topo">
+      <img src="logo-mark.png" alt="" width="38" height="38">
+      <span><b>DOMENECH</b><small>Automações, softwares &amp; apps</small></span>
+    </a>
+    <nav>
+      <a href="#automacao">Automação</a>
+      <a href="#painel">O painel</a>
+      <a href="#experimente">Testar</a>
+      <a href="#como">Como funciona</a>
+      <a href="#faq">Perguntas</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+</header>
+
+<main id="topo">
+
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Automações, softwares &amp; apps</span>
+      <h1>O trabalho repetitivo da sua empresa não precisa de mais uma pessoa. <em>Precisa de um sistema.</em></h1>
+      <p class="lead">Eu construo automações, painéis e integrações que rodam dentro do ERP que você já usa — sem trocar de ferramenta e sem refazer o processo que já funciona.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://wa.me/5511945931084">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c.6.3 1.1.4 1.5.5a3.6 3.6 0 0 0 1.6.1 2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"></path></svg>
+          Chamar no WhatsApp
+        </a>
+        <a class="btn btn-ghost" href="#experimente">Testar o painel agora</a>
+      </div>
+      <p class="hero-note">Primeira conversa é diagnóstico: 20 minutos para entender o processo e dizer se dá para automatizar. Sem custo e sem compromisso. <strong>Atendimento 100% remoto para todas as regiões do Brasil.</strong></p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">O ponto de partida</span>
+        <h2>Toda empresa tem uma rotina que ninguém questiona mais</h2>
+        <p>Ela não aparece no organograma e não tem dono. Mas come um dia de trabalho por mês, erra em silêncio e trava quando a pessoa certa sai de férias.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>“Sempre foi feito assim”</h3><p>A tarefa nasceu quando a empresa era menor e cabia na mão. A empresa cresceu, a tarefa cresceu junto, e ninguém parou para recalcular o custo dela.</p></div>
+        <div class="card"><h3>“Só o Fulano sabe fazer”</h3><p>O processo mora na cabeça de uma pessoa. Não existe documento, não existe passo a passo. Férias, demissão ou atestado param a operação.</p></div>
+        <div class="card"><h3>“A gente confere depois”</h3><p>Não existe registro do que foi feito. Quando o erro aparece — três meses depois, no fechamento — ninguém consegue dizer onde começou.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="automacao">
+    <div class="wrap">
+      <div class="svc">
+        <div class="svc-text">
+          <span class="svc-num">01 — AUTOMAÇÃO</span>
+          <h3>Não é uma automação só. É a rotina que estiver sobrando.</h3>
+          <p>Duplicar ordens de serviço, conciliar boletos com o portal do fundo, importar a planilha de pedidos, disparar a régua de cobrança. São rotinas diferentes, com o mesmo problema: alguém faz à mão, centenas de vezes, todo mês.</p>
+          <p>Ao lado, <strong>quatro automações reais rodando</strong> — repare que todas param no mesmo lugar: quando o dado não bate, elas não gravam. Registram e avisam.</p>
+          <ul class="ticks">
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Log item por item: o que foi feito, o que falhou e o motivo</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Reexecutar é seguro: o sistema sabe quem já passou</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Falhou num item? Continua nos outros e diz qual parou</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Relatório consolidado do mês, não só da última execução</span></li>
+          </ul>
+        </div>
+
+        <div class="screen">
+          <div class="screen-bar"><i></i><i></i><i></i><span id="sb">Automação em execução</span></div>
+          <div class="tabs" id="tabs"></div>
+          <div class="screen-body">
+            <div class="run-top"><b id="rt">—</b><em id="rc">—</em></div>
+            <div class="track"><i id="rb"></i></div>
+            <div class="log" id="rl"></div>
+          </div>
+          <div class="cap" id="rcap">—</div>
+          <div class="screen-foot"><span>Demonstração animada</span><span id="rf">—</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="painel">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">02 — Painel financeiro</span>
+        <h2>O financeiro inteiro em uma tela, atualizado sozinho</h2>
+        <p>Um painel construído para a sua operação, lendo direto a API do ERP. Abaixo estão as dez telas, uma a uma. Toque em qualquer função para ver como ela é — e logo depois você pode <a href="#experimente" style="color:var(--accent)">testar o painel clicando</a>.</p>
+      </div>
+
+      <div class="tour">
+        <div class="stage" id="stage">
+          <img src="telas/fluxo.png" class="on" alt="Tela de fluxo de caixa com quatro indicadores, gráfico de entradas e saídas do ano e abertura por categoria." width="1440" height="980">
+          <img src="telas/dre.png" alt="Tela de DRE gerencial com a tabela do demonstrativo e comparativo com o mês anterior." width="1440" height="980" loading="lazy">
+          <img src="telas/estrutura.png" alt="Editor da estrutura do DRE, com as linhas do relatório em blocos arrastáveis." width="1440" height="980" loading="lazy">
+          <img src="telas/cobranca.png" alt="Tela de cobrança com a carteira por faixa de atraso e a lista de títulos vencidos." width="1440" height="980" loading="lazy">
+          <img src="telas/pagar.png" alt="Tela de programação de pagamentos com a agenda da semana e o saldo projetado." width="1440" height="980" loading="lazy">
+          <img src="telas/boletos.png" alt="Tela de boletos e portais com o estado de cada portal e as divergências encontradas." width="1440" height="980" loading="lazy">
+          <img src="telas/estoque.png" alt="Tela de estoque com cobertura, itens parados e os produtos que pedem decisão." width="1440" height="980" loading="lazy">
+          <img src="telas/vendas.png" alt="Tela de vendas com faturamento, ticket médio, ranking de vendedores e maiores clientes." width="1440" height="980" loading="lazy">
+          <img src="telas/acesso.png" alt="Tela de permissões, com uma chave liga-desliga por pessoa e por tela." width="1440" height="980" loading="lazy">
+          <img src="telas/studio.png" alt="Studio de painéis, com blocos à esquerda e a tela sendo montada à direita." width="1440" height="980" loading="lazy">
+          <button class="zoom" type="button" id="zoom">Ampliar ⤢</button>
+        </div>
+
+        <div class="tour-cap"><h3 id="tn">Fluxo de caixa</h3><span id="ti">tela 1 de 10</span></div>
+        <p class="tour-txt" id="tt">Quanto entrou, quanto saiu e quanto sobrou. O gráfico do ano inteiro e a abertura por categoria na mesma tela.</p>
+
+        <div class="tour-ctrl">
+          <button type="button" id="prev" aria-label="Tela anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="next" aria-label="Próxima tela"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" id="play" aria-label="Pausar o tour automático" style="width:auto;padding:0 16px;font-family:var(--display);font-weight:700;font-size:14px">Pausar</button>
+        </div>
+
+        <div class="funcs" role="tablist" aria-label="Funções do painel"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experimente">
+    <div class="demo-wide">
+      <div class="sec-head">
+        <span class="eyebrow">Experimente agora</span>
+        <h2>Em vez de ver o painel, use o painel</h2>
+        <p>Abaixo está um painel de demonstração rodando de verdade dentro desta página — não é print nem vídeo. Troque a empresa e o período no topo e <strong>todos os números recalculam</strong>; arraste as linhas do DRE e o relatório sai na ordem nova; marque os pagamentos da semana e veja o saldo projetado virar; rode a leitura de um portal de boleto; monte o seu próprio painel no studio.</p>
+      </div>
+    </div>
+
+    <div class="demo-wide">
+      <div class="aviso">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A06CF5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <p><strong>Leia antes:</strong> esta demonstração usa a empresa fictícia “Aurora Comercial” e todos os números são inventados. <strong>O seu painel não vai ser igual a este.</strong> As telas, as contas, os relatórios e os campos são desenhados em cima da sua operação e do seu ERP — isto aqui serve só para você clicar, navegar e sentir o jeito que a ferramenta funciona.</p>
+      </div>
+
+      <div class="so-grande">
+        <div class="palco" id="palco">
+          <iframe id="demoframe" data-src="painel/" title="Painel financeiro de demonstração, navegável" loading="lazy"></iframe>
+        </div>
+        <div class="demo-pe">
+          <span>Painel de demonstração · empresa fictícia · dados inventados</span>
+          <a class="btn btn-ghost" href="painel/" target="_blank" rel="noopener" style="min-height:44px;padding:10px 20px;font-size:15px">Abrir em tela cheia ↗</a>
+        </div>
+      </div>
+
+      <div class="so-pequena">
+        <div class="demo-cartao">
+          <img src="telas/fluxo.png" alt="Prévia do painel de demonstração, mostrando a tela de fluxo de caixa." width="1440" height="980" loading="lazy">
+          <div class="corpo">
+            <p>O painel navegável funciona melhor em tela grande. Abra em uma aba separada para clicar à vontade — ou veja as dez telas no tour acima.</p>
+            <a class="btn btn-primary" href="painel/" target="_blank" rel="noopener" style="width:100%">Abrir o painel de demonstração ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="svc flip">
+        <div class="svc-text">
+          <span class="svc-num">03 — INTEGRAÇÕES E APPS</span>
+          <h3>Buscar o dado onde ele está, mesmo sem API</h3>
+          <p>Portal de fundo, área do cliente no banco, sistema antigo, planilha que alguém atualiza na mão. Se uma pessoa consegue entrar e copiar, um robô consegue entrar, ler e devolver conciliado.</p>
+          <p>E quando o seu time precisa de uma tela própria — para o vendedor na rua, para o cliente consultar o boleto sozinho — <strong>isso vira um app</strong>, não mais uma planilha compartilhada.</p>
+          <ul class="ticks">
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Roda de madrugada, sem disputar sessão com quem está trabalhando</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Portal do cliente: ele consulta e emite 2ª via sem ligar para vocês</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Credenciais guardadas fora do código, nunca no navegador de ninguém</span></li>
+            <li><svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true"><path d="M3 11.5l5.5 5.5L19 5.5" stroke="#2FC6F2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Integrações sob medida entre ERP, planilhas, banco de dados e APIs</span></li>
+          </ul>
+        </div>
+        <div class="stage" style="cursor:default">
+          <img src="telas/boletos.png" class="on" alt="Tela de acompanhamento dos portais: três cartões com a hora da última leitura e uma tabela só com as divergências." width="1440" height="980" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Como funciona</span>
+        <h2>Quatro passos, preço fechado antes de começar</h2>
+        <p>Você sabe o que vai receber, quanto custa e quando fica pronto antes de assinar qualquer coisa.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">PASSO 01</span><h3>Diagnóstico</h3><p>Vinte minutos de conversa. Você me mostra o processo, eu digo com honestidade se vale automatizar ou não. Sem custo.</p></div>
+        <div class="step"><span class="n">PASSO 02</span><h3>Escopo e proposta</h3><p>O que entra, o que fica de fora, prazo e preço. Nada de orçamento aberto que cresce no meio do caminho.</p></div>
+        <div class="step"><span class="n">PASSO 03</span><h3>Construção</h3><p>Entregas parciais. Você vê funcionando com os seus dados antes de estar pronto, e corrige a rota enquanto é barato.</p></div>
+        <div class="step"><span class="n">PASSO 04</span><h3>Entrega e suporte</h3><p>Sistema no ar, com log para você conferir sozinho. Acompanhamento combinado, sem ficar refém de ninguém.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Perguntas frequentes</span><h2>O que me perguntam antes de fechar</h2></div>
+      <div class="faq">
+        <details open><summary>Vou ter que trocar de ERP?</summary><div class="answer"><p>Não. O princípio do trabalho é o contrário: a automação entra em cima do sistema que você já usa e já pagou. Trocar de ERP é um projeto caro, demorado e arriscado, e quase nunca é a solução para uma tarefa repetitiva.</p></div></details>
+        <details><summary>Minha empresa é pequena. Vale a pena?</summary><div class="answer"><p>A conta não é o tamanho da empresa, é o tamanho da repetição. Se alguém gasta algumas horas por mês fazendo sempre a mesma coisa, já existe o que automatizar — e em empresa pequena o ganho costuma ser maior, porque essa pessoa é justamente quem deveria estar vendendo ou atendendo.</p><p>Se eu olhar e achar que não compensa, eu digo. Sai mais barato para nós dois.</p></div></details>
+        <details><summary>Quanto custa?</summary><div class="answer"><p>Depende de quantos passos a rotina tem e de quão bem o sistema de origem colabora. Por isso o diagnóstico vem antes do preço: em vinte minutos eu consigo dimensionar e passar um número fechado, em vez de chutar alto para me proteger.</p><p>O que eu não faço é orçamento por hora sem teto.</p></div></details>
+        <details><summary>Quanto tempo demora?</summary><div class="answer"><p>Uma automação de rotina costuma ficar pronta em semanas, não meses. O painel é maior, mas vai ao ar por partes: a primeira tela útil chega bem antes do projeto inteiro terminar.</p></div></details>
+        <details><summary>Já tenho um TI. Isso não conflita?</summary><div class="answer"><p>Não — normalmente é o TI que mais gosta. Esse tipo de automação costuma ficar na fila atrás de chamado de impressora e troca de senha, e ninguém nunca chega nela. Eu entro para resolver esse pedaço específico e entrego o código e a documentação para a sua equipe, não uma caixa-preta.</p></div></details>
+        <details><summary>Você atende em qualquer lugar do Brasil?</summary><div class="answer"><p>Atendo, e a maior parte do trabalho já é assim: <strong>100% remoto, para todas as regiões</strong> — reunião por vídeo, acesso combinado ao sistema e entregas parciais que você vai conferindo. A base é Santo André, no ABC paulista, então na região também dá para ir presencialmente quando faz diferença.</p><p>Automação não precisa de alguém sentado na sua sala — precisa de alguém que entenda o seu processo.</p></div></details>
+        <details><summary>E os meus dados? Ficam seguros?</summary><div class="answer"><p>Credenciais ficam guardadas fora do código, em variáveis de ambiente do servidor, e não no navegador de ninguém. O acesso dentro do painel é liberado por pessoa, então o estagiário do estoque não vê a folha de pagamento.</p><p>Se você precisar de acordo de confidencialidade assinado antes de me mostrar qualquer coisa, é só pedir.</p></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contato" class="contato">
+    <div class="wrap">
+      <h2>Qual é a tarefa chata da sua empresa?</h2>
+      <p class="lead">Me descreve o processo em duas linhas. Eu digo se dá para automatizar, quanto tempo leva e quanto custa — antes de você gastar um real.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://wa.me/5511945931084">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.1-.2 0-.4.1-.5l.4-.5c.1-.2.2-.3.3-.5v-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c.6.3 1.1.4 1.5.5a3.6 3.6 0 0 0 1.6.1 2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"></path></svg>
+          Chamar no WhatsApp
+        </a>
+        <a class="btn btn-ghost" href="https://instagram.com/domenech.automacoes" style="border-color:#2FC6F2">Instagram</a>
+        <a class="btn btn-ghost" href="mailto:emerson.domenechjr@gmail.com" style="border-color:#2FC6F2">E-mail</a>
+        <a class="btn btn-ghost" href="https://github.com/EmersonDomenech" target="_blank" rel="noopener" style="border-color:#2FC6F2">GitHub</a>
+      </div>
+      <p class="fine"><strong>Emerson D. Junior</strong> · Santo André — SP · atendimento 100% remoto para todas as regiões do Brasil</p>
+      <p class="fine">WhatsApp <strong>(11) 94593-1084</strong>, de segunda a sexta, das 9h às 18h · e-mail <a href="mailto:emerson.domenechjr@gmail.com">emerson.domenechjr@gmail.com</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <span class="fb"><img src="logo-mark.png" alt="" width="30" height="30"><span>Domenech · Automações, softwares &amp; apps</span></span>
+      <span>Santo André — SP · <a href="https://instagram.com/domenech.automacoes">@domenech.automacoes</a> · <a href="https://github.com/EmersonDomenech">github.com/EmersonDomenech</a></span>
+    </div>
+    <p class="disc">As telas desta página são de um painel de demonstração, montado com a empresa fictícia Aurora Comercial. Nenhum dado, cliente ou número de cliente real aparece aqui.</p>
+  </div>
+</footer>
+
+<div class="lb" id="lb">
+  <span class="lb-hint">Arraste para percorrer a tela</span>
+  <button class="lb-close" type="button" id="lbx">Fechar ✕</button>
+  <img id="lbi" src="" alt="">
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ================= tour das telas ================= */
+  var telas = [
+    ["Fluxo de caixa","Quanto entrou, quanto saiu e quanto sobrou. O gráfico do ano inteiro e a abertura por categoria na mesma tela."],
+    ["DRE e DFC","O resultado do mês ao lado do mês anterior, com o percentual sobre a receita. Clique numa linha e veja os lançamentos que formaram aquele número."],
+    ["Estrutura do DRE","Seu contador monta as linhas do relatório arrastando. O demonstrativo segue o plano de contas da sua empresa, não um modelo pronto."],
+    ["Cobrança","Quem deve, há quantos dias, e em que ponto da régua de contato cada cliente está. A carteira dividida por faixa de atraso."],
+    ["Programação de pagamentos","O que vence na semana e quanto sobra em caixa depois de cada lote. Marque e desmarque títulos para simular antes de pagar."],
+    ["Boletos e portais","Os robôs entram nos portais de madrugada, baixam os títulos e conciliam. Na tela aparece só o que divergiu."],
+    ["Estoque","O que vai faltar, o que está parado e quanto dinheiro está dormindo em cada item. Cobertura em dias, não em caixas."],
+    ["Vendas","Faturamento, ticket médio, quem vendeu e para quem. O ranking do mês sem ninguém montar planilha."],
+    ["Acesso por pessoa","Cada um vê só a sua tela. Você mesmo liga e desliga as permissões, sem precisar me chamar."],
+    ["Studio de painéis","Monte a sua própria tela arrastando blocos. Cada diretor acompanha o que importa para ele, sem pedir um relatório novo."]
+  ];
+
+  var imgs = document.querySelectorAll("#stage img");
+  var grade = document.querySelector(".funcs");
+  var tn = document.getElementById("tn"), tt = document.getElementById("tt"), ti = document.getElementById("ti");
+  var atual = 0, timer = null, rodando = !parado;
+
+  telas.forEach(function(t, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role","tab");
+    b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    b.innerHTML = '<em>' + String(i+1).padStart(2,"0") + '</em>' + t[0];
+    b.addEventListener("click", function(){ ir(i); pausar(); });
+    grade.appendChild(b);
+  });
+  var botoes = grade.querySelectorAll("button");
+
+  function ir(i){
+    atual = (i + telas.length) % telas.length;
+    for (var k = 0; k < imgs.length; k++) imgs[k].classList.toggle("on", k === atual);
+    for (var j = 0; j < botoes.length; j++) botoes[j].setAttribute("aria-selected", j === atual ? "true" : "false");
+    tn.textContent = telas[atual][0];
+    tt.textContent = telas[atual][1];
+    ti.textContent = "tela " + (atual+1) + " de " + telas.length;
+  }
+
+  var play = document.getElementById("play");
+  function tocar(){ if (parado) return; rodando = true; play.textContent = "Pausar"; play.setAttribute("aria-label","Pausar o tour automático"); clearInterval(timer); timer = setInterval(function(){ ir(atual+1); }, 5000); }
+  function pausar(){ rodando = false; play.textContent = "Reproduzir"; play.setAttribute("aria-label","Reproduzir o tour automático"); clearInterval(timer); }
+  play.addEventListener("click", function(){ rodando ? pausar() : tocar(); });
+  document.getElementById("prev").addEventListener("click", function(){ ir(atual-1); pausar(); });
+  document.getElementById("next").addEventListener("click", function(){ ir(atual+1); pausar(); });
+  grade.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight") { ir(atual+1); pausar(); botoes[atual].focus(); }
+    if (e.key === "ArrowLeft")  { ir(atual-1); pausar(); botoes[atual].focus(); }
+  });
+  if (parado) { play.textContent = "Reproduzir"; } else { tocar(); }
+
+  /* ================= ampliar ================= */
+  var lb = document.getElementById("lb"), lbi = document.getElementById("lbi");
+  function ampliar(){ lbi.src = imgs[atual].getAttribute("src"); lbi.alt = imgs[atual].getAttribute("alt"); lb.classList.add("on"); document.body.style.overflow = "hidden"; }
+  function fecharLb(){ lb.classList.remove("on"); document.body.style.overflow = ""; }
+  document.getElementById("stage").addEventListener("click", ampliar);
+  document.getElementById("zoom").addEventListener("click", function(e){ e.stopPropagation(); ampliar(); });
+  document.getElementById("lbx").addEventListener("click", fecharLb);
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") fecharLb(); });
+
+  /* ================= quatro automações ================= */
+  var cenarios = [
+    {
+      aba:"Ordens de serviço", janela:"Automação de OS — fechamento de dezembro",
+      titulo:"Duplicando ordens de serviço", total:295, unidade:"cadastros",
+      linhas:[
+        ["ok","Cadastro 182","duplicado · valor confere"],
+        ["ok","Cadastro 183","duplicado · valor confere"],
+        ["wa","Cadastro 184","valor difere da planilha · não gravado"],
+        ["ok","Cadastro 185","duplicado · movido para Faturar"],
+        ["ok","Cadastro 186","duplicado · valor confere"]
+      ],
+      legendas:[
+        "A rotina que levava um dia inteiro roda sozinha.",
+        "Cada valor é conferido contra a planilha antes de gravar.",
+        "Divergiu? Não grava. Registra, avisa e segue para o próximo.",
+        "No fim, o relatório do mês inteiro — não só da última execução."
+      ],
+      fim:"294 gravados · 1 divergência"
+    },
+    {
+      aba:"Conciliação de boletos", janela:"Robô de portal — leitura das 03h",
+      titulo:"Lendo o portal do fundo", total:423, unidade:"títulos",
+      linhas:[
+        ["ok","DUP 41882-3","baixado · bate com o ERP"],
+        ["ok","DUP 41890-1","baixado · bate com o ERP"],
+        ["wa","DUP 41907-1","R$ 92,50 a menos que o ERP"],
+        ["ok","DUP 41915-7","baixado · bate com o ERP"],
+        ["cr","DUP 40455-8","existe no portal, não existe no ERP"]
+      ],
+      legendas:[
+        "O robô entra no portal de madrugada, sozinho.",
+        "Compara título por título com o que o ERP diz.",
+        "Só a diferença chega até uma pessoa.",
+        "De manhã o número já está no painel, conciliado."
+      ],
+      fim:"421 conferidos · 2 para revisar"
+    },
+    {
+      aba:"Importação de planilha", janela:"Importador — pedidos da semana",
+      titulo:"Importando a planilha de pedidos", total:1284, unidade:"linhas",
+      linhas:[
+        ["ok","Linha 341","pedido lançado · R$ 4.820,00"],
+        ["ok","Linha 342","cliente novo criado no cadastro"],
+        ["wa","Linha 343","CNPJ inválido · separado para revisão"],
+        ["ok","Linha 344","pedido lançado · R$ 1.190,00"],
+        ["ok","Linha 345","pedido lançado · R$ 7.340,00"]
+      ],
+      legendas:[
+        "A planilha que alguém digitava à mão vira importação.",
+        "Cliente que ainda não existe, ele cria no cadastro.",
+        "Campo torto não entra no sistema: vira linha de revisão.",
+        "Mil linhas em minutos, com registro de cada uma."
+      ],
+      fim:"1.267 lançadas · 17 em revisão"
+    },
+    {
+      aba:"Régua de cobrança", janela:"Régua de cobrança — disparo do dia",
+      titulo:"Disparando a régua de cobrança", total:186, unidade:"clientes",
+      linhas:[
+        ["ok","Cliente 61","WhatsApp enviado · boleto anexado"],
+        ["ok","Cliente 62","e-mail enviado · 2ª via do título"],
+        ["wa","Cliente 63","sem telefone no cadastro · pulado"],
+        ["ok","Cliente 64","WhatsApp enviado · 3º contato"],
+        ["ok","Cliente 65","acordo registrado no ERP"]
+      ],
+      legendas:[
+        "A cobrança sai sozinha, no dia certo de cada título.",
+        "Cada cliente recebe pelo canal que ele de fato usa.",
+        "Cadastro incompleto não vira mensagem errada: vira aviso.",
+        "E tudo que foi falado fica registrado no ERP."
+      ],
+      fim:"181 contatados · 5 sem contato válido"
+    }
+  ];
+
+  var sb = document.getElementById("sb"), rt = document.getElementById("rt"), rc = document.getElementById("rc"),
+      rb = document.getElementById("rb"), rl = document.getElementById("rl"),
+      rcap = document.getElementById("rcap"), rf = document.getElementById("rf"),
+      abas = document.getElementById("tabs");
+
+  cenarios.forEach(function(c){
+    var b = document.createElement("b");
+    b.textContent = c.aba;
+    abas.appendChild(b);
+  });
+  var chips = abas.querySelectorAll("b");
+
+  var ci = 0, li = -1;
+
+  function linha(tipo, nome, obs){
+    var d = document.createElement("div");
+    d.className = tipo;
+    var marca = tipo === "ok" ? "✓" : (tipo === "wa" ? "!" : "✕");
+    d.innerHTML = '<b>' + marca + '</b><span>' + nome + '</span><small>' + obs + '</small>';
+    rl.insertBefore(d, rl.firstChild);
+    while (rl.children.length > 5) rl.removeChild(rl.lastChild);
+  }
+
+  function abrirCenario(){
+    var c = cenarios[ci];
+    sb.textContent = c.janela;
+    rt.textContent = c.titulo;
+    rl.innerHTML = "";
+    rb.style.width = "0%";
+    rc.textContent = "0 de " + c.total.toLocaleString("pt-BR") + " " + c.unidade;
+    rcap.textContent = c.legendas[0];
+    rf.textContent = "iniciando…";
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("on", i === ci);
+  }
+
+  function passo(){
+    var c = cenarios[ci];
+    li++;
+    if (li >= c.linhas.length + 1) { ci = (ci + 1) % cenarios.length; li = -1; abrirCenario(); return; }
+    if (li === c.linhas.length) {           // batida final do cenário
+      rb.style.width = "100%";
+      rc.textContent = c.total.toLocaleString("pt-BR") + " de " + c.total.toLocaleString("pt-BR") + " " + c.unidade;
+      rt.textContent = "Execução concluída";
+      rcap.textContent = c.legendas[3];
+      rf.textContent = c.fim;
+      return;
+    }
+    var pct = 18 + li * 16;
+    rb.style.width = pct + "%";
+    rc.textContent = Math.round(c.total * pct / 100).toLocaleString("pt-BR") + " de " + c.total.toLocaleString("pt-BR") + " " + c.unidade;
+    var l = c.linhas[li];
+    linha(l[0], l[1], l[2]);
+    rcap.textContent = c.legendas[Math.min(li, 2)];
+    rf.textContent = l[0] === "ok" ? "em execução" : (l[0] === "wa" ? "1 item separado para revisão" : "1 item sem correspondência");
+  }
+
+  if (parado) {
+    abrirCenario();
+    cenarios[0].linhas.forEach(function(l){ linha(l[0], l[1], l[2]); });
+    rb.style.width = "100%";
+    rt.textContent = "Execução concluída";
+    rcap.textContent = cenarios[0].legendas[3];
+    rf.textContent = cenarios[0].fim;
+  } else {
+    abrirCenario();
+    setInterval(passo, 1350);
+  }
+})();
+</script>
+<script>
+/* painel de demonstração embutido: escala o app de 1440x980 para a largura disponível */
+(function(){
+  var palco = document.getElementById("palco");
+  var fr = document.getElementById("demoframe");
+  if (!palco || !fr) return;
+
+  var L = 1440, carregado = false;
+
+  function grande(){
+    return window.matchMedia("(min-width: 900px)").matches;
+  }
+
+  function escalar(){
+    var w = palco.clientWidth;
+    if (!w) return;
+    fr.style.transform = "scale(" + (w / L) + ")";
+  }
+
+  function carregar(){
+    if (carregado || !grande()) return;
+    carregado = true;
+    fr.src = fr.getAttribute("data-src");
+    escalar();
+  }
+
+  escalar();
+
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function(ents){
+      ents.forEach(function(e){
+        if (e.isIntersecting) { carregar(); io.disconnect(); }
+      });
+    }, { rootMargin: "400px 0px" });
+    io.observe(palco);
+  } else {
+    carregar();
+  }
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(escalar).observe(palco);
+  }
+  window.addEventListener("resize", function(){ escalar(); carregar(); });
+  window.addEventListener("orientationchange", escalar);
+})();
+</script>
+</body>
+</html>
